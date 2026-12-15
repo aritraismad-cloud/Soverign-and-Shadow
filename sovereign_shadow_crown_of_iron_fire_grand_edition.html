@@ -1,0 +1,3175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sovereign & Shadow: Crown of Iron & Fire — Grand Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --gold: #d4af37;
+      --gold-bright: #f5d77f;
+      --gold-dim: #7d6220;
+      --crimson: #8b1e24;
+      --obsidian: #0c0e12;
+      --panel-bg: rgba(20, 17, 15, 0.95);
+    }
+
+    * { box-sizing: border-box; user-select: none; }
+
+    body, html {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #07090c; color: #ece2ce;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-cinzel { font-family: 'Cinzel', serif; }
+    .font-crimson { font-family: 'Crimson Pro', serif; }
+
+    .ck-panel {
+      background: linear-gradient(180deg, rgba(29, 25, 22, 0.96) 0%, rgba(15, 13, 12, 0.98) 100%);
+      border: 1px solid #594526;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.88), inset 0 0 0 1px rgba(212, 175, 55, 0.14);
+      backdrop-filter: blur(10px);
+    }
+
+    .ck-btn {
+      background: linear-gradient(180deg, #30271e 0%, #1b1611 100%);
+      border: 1px solid #735931;
+      color: #f3e6cc;
+      transition: all 0.15s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,225,150,0.14);
+    }
+    .ck-btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, #463829 0%, #2a2119 100%);
+      border-color: var(--gold);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+    .ck-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .ck-btn-gold {
+      background: linear-gradient(180deg, #a68126 0%, #694e12 100%);
+      border: 1px solid #f7dc81;
+      color: #fff9e6;
+    }
+    .ck-btn-gold:hover:not(:disabled) {
+      background: linear-gradient(180deg, #c4992e 0%, #805f17 100%);
+      box-shadow: 0 4px 16px rgba(245, 215, 127, 0.35);
+    }
+
+    .ck-btn-crimson {
+      background: linear-gradient(180deg, #851b20 0%, #4d0d10 100%);
+      border: 1px solid #c93840;
+      color: #ffeded;
+    }
+    .ck-btn-crimson:hover:not(:disabled) {
+      background: linear-gradient(180deg, #a82329 0%, #661216 100%);
+      box-shadow: 0 4px 16px rgba(201, 56, 64, 0.4);
+    }
+
+    .stat-pill {
+      background: rgba(11, 10, 9, 0.86);
+      border: 1px solid rgba(138, 109, 59, 0.45);
+    }
+
+    /* Portrait Breathing & Blinking Animations */
+    @keyframes portraitBreathe {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      50% { transform: translateY(-1.5px) scaleY(1.015); }
+    }
+    .portrait-breathe {
+      animation: portraitBreathe 3.6s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+
+    @keyframes eyeBlink {
+      0%, 94%, 100% { transform: scaleY(1); }
+      97% { transform: scaleY(0.1); }
+    }
+    .portrait-eyes {
+      animation: eyeBlink 4.5s infinite;
+      transform-origin: center 42%;
+    }
+
+    @keyframes stressPulse {
+      0%, 100% { box-shadow: inset 0 0 60px rgba(180, 20, 30, 0.35); }
+      50% { box-shadow: inset 0 0 110px rgba(210, 25, 35, 0.72); }
+    }
+    .stress-critical {
+      animation: stressPulse 1.4s infinite ease-in-out;
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-4px, 2px); }
+      40% { transform: translate(4px, -2px); }
+      60% { transform: translate(-3px, -2px); }
+      80% { transform: translate(3px, 2px); }
+    }
+    .shake-screen { animation: screenShake 0.45s ease-in-out; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #12100e; }
+    ::-webkit-scrollbar-thumb { background: #5c4727; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #d4af37; }
+
+    #worldCanvas {
+      display: block; width: 100%; height: 100%; cursor: grab;
+    }
+    #worldCanvas:active { cursor: grabbing; }
+  </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden">
+
+  <!-- MAIN INTERACTIVE WORLD MAP CANVAS -->
+  <canvas id="worldCanvas"></canvas>
+
+  <!-- STRESS & WINTER VIGNETTE OVERLAYS -->
+  <div id="stressVignette" class="fixed inset-0 z-10 pointer-events-none opacity-0 transition-opacity duration-500"></div>
+  <div id="winterVignette" class="fixed inset-0 z-10 pointer-events-none opacity-0 transition-opacity duration-700" style="box-shadow: inset 0 0 70px rgba(186, 230, 253, 0.28);"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. RULER & DYNASTY CUSTOMIZER MODAL (LAUNCH & NEW DYNASTY)            -->
+  <!-- ===================================================================== -->
+  <div id="customizerModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-2 sm:p-4">
+    <div class="ck-panel w-full max-w-5xl rounded-2xl border-2 border-[#8c6d1f] p-4 sm:p-6 overflow-y-auto max-h-[95vh] space-y-5">
+      <!-- Header -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2 border-b border-stone-800 pb-3">
+        <div>
+          <span class="text-[11px] uppercase tracking-widest text-amber-400 font-bold"><i class="fa-solid fa-crown mr-1"></i>Grand Edition &bull; Dynasty &amp; World Forge</span>
+          <h1 class="font-cinzel text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#f7df8b] via-[#d4af37] to-[#b58924]">
+            SOVEREIGN &amp; SHADOW
+          </h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="loadSavedCampaign()" id="loadSaveBtn" class="ck-btn px-3 py-2 rounded-xl text-xs font-semibold hidden">
+            <i class="fa-solid fa-folder-open text-amber-400 mr-1"></i>Continue Saved Dynasty
+          </button>
+          <select id="musicMoodSelect" onchange="changeMusicMood(this.value)" class="bg-stone-900 border border-amber-700/60 rounded-xl px-3 py-2 text-xs text-amber-200">
+            <option value="got">Music: Cello &amp; War Drums (Dark)</option>
+            <option value="court">Music: Courtly Lute &amp; Harp</option>
+            <option value="tavern">Music: Tavern Feast</option>
+            <option value="mute">Music: Muted</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Realm Preset Switcher -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div id="presetWesterosCard" onclick="setCustomizerScenario('westeros')" class="cursor-pointer rounded-xl p-3.5 border-2 border-red-500 bg-gradient-to-r from-red-950/50 to-stone-900/90 transition">
+          <div class="flex items-center justify-between">
+            <span class="font-cinzel font-bold text-base text-red-100"><i class="fa-solid fa-dragon text-red-400 mr-2"></i>Westeros: Fire &amp; Blood (298 AC)</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-red-900/80 text-red-200 border border-red-500/40">Game of Thrones</span>
+          </div>
+          <p class="text-xs text-stone-300 mt-1">Full Westeros continent &amp; Narrow Sea, Dragon hatching/taming, Iron Bank, The Wall &amp; Long Night arc.</p>
+        </div>
+        <div id="presetEuropeCard" onclick="setCustomizerScenario('europe')" class="cursor-pointer rounded-xl p-3.5 border border-stone-700 bg-gradient-to-r from-amber-950/30 to-stone-900/90 transition">
+          <div class="flex items-center justify-between">
+            <span class="font-cinzel font-bold text-base text-amber-100"><i class="fa-solid fa-chess-rook text-amber-400 mr-2"></i>Medieval Europe (1066 AD)</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-amber-900/60 text-amber-200 border border-amber-500/40">Historical</span>
+          </div>
+          <p class="text-xs text-stone-300 mt-1">Britannia, Francia, Iberia, HRE, Italia &amp; Byzantium. Papal politics, Crusades, Great Plague &amp; Feudal succession.</p>
+        </div>
+      </div>
+
+      <!-- 3-Column Designer: Portrait | House & Sigil | Attributes & Traits -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Col 1: 3D-Style Animated SVG Portrait Builder (4 cols) -->
+        <div class="lg:col-span-4 p-4 rounded-xl bg-black/45 border border-stone-800 flex flex-col items-center justify-between space-y-3">
+          <div class="font-cinzel text-xs uppercase tracking-wider text-amber-400">Sovereign Likeness</div>
+          <div id="customPortraitPreview" class="w-36 h-40 rounded-2xl bg-gradient-to-b from-stone-800/80 to-stone-950 border-2 border-amber-600/50 flex items-center justify-center overflow-hidden shadow-inner">
+            <!-- Animated SVG Portrait -->
+          </div>
+          <div class="w-full grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <label class="text-[10px] text-stone-400 block">Hair Style</label>
+              <select id="custHairStyle" onchange="refreshCustomizerPreview()" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-2 py-1 text-amber-100">
+                <option value="long">Long Flowing</option>
+                <option value="noble">Noble Waves</option>
+                <option value="short">Warlord Crop</option>
+                <option value="braids">Valyrian Braids</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] text-stone-400 block">Hair Color</label>
+              <select id="custHairColor" onchange="refreshCustomizerPreview()" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-2 py-1 text-amber-100">
+                <option value="#f1f5f9">Silver-Gold (Valyrian)</option>
+                <option value="#eab308">Golden Lannister</option>
+                <option value="#292524">Raven Dark</option>
+                <option value="#7c2d12">Auburn Tully</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] text-stone-400 block">Beard / Jaw</label>
+              <select id="custBeard" onchange="refreshCustomizerPreview()" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-2 py-1 text-amber-100">
+                <option value="none">Clean Shaven</option>
+                <option value="royal">Royal Beard</option>
+                <option value="stubble">Battle Stubble</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] text-stone-400 block">Crown &amp; Attire</label>
+              <select id="custAttire" onchange="refreshCustomizerPreview()" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-2 py-1 text-amber-100">
+                <option value="dragon_crown">Dragon Crown &amp; Plate</option>
+                <option value="gold_crown">High King Gold Crown</option>
+                <option value="fur_cloak">Northern Wolf Fur Cloak</option>
+                <option value="shadow_hood">Shadow Spymaster Robes</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Col 2: Name, Dynasty, Seat & Coat of Arms Builder (4 cols) -->
+        <div class="lg:col-span-4 p-4 rounded-xl bg-black/45 border border-stone-800 space-y-2.5">
+          <div class="font-cinzel text-xs uppercase tracking-wider text-amber-400">House &amp; Heraldry</div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="col-span-2">
+              <label class="text-[10px] text-stone-400">Ruler Name &amp; Title</label>
+              <input id="custRulerName" type="text" value="Aegon VI Targaryen" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-2.5 py-1.5 text-amber-100 font-semibold" />
+            </div>
+            <div>
+              <label class="text-[10px] text-stone-400">Dynasty / House</label>
+              <input id="custHouseName" type="text" value="House Targaryen" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-2.5 py-1.5 text-amber-100" />
+            </div>
+            <div>
+              <label class="text-[10px] text-stone-400">House Words</label>
+              <input id="custMotto" type="text" value="Fire and Blood" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-2.5 py-1.5 text-amber-200 italic" />
+            </div>
+          </div>
+
+          <!-- Starting Capital Province -->
+          <div class="text-xs">
+            <label class="text-[10px] text-stone-400 block">Starting Capital Seat</label>
+            <select id="custCapitalSelect" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-2.5 py-1.5 text-amber-100"></select>
+          </div>
+
+          <!-- Coat of Arms Customizer -->
+          <div class="flex items-center gap-3 pt-1">
+            <div id="customSigilPreview" class="flex-shrink-0"></div>
+            <div class="flex-1 grid grid-cols-2 gap-1.5 text-xs">
+              <div>
+                <label class="text-[10px] text-stone-400 block">Emblem</label>
+                <select id="custEmblem" onchange="refreshCustomizerPreview()" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-1.5 py-1 text-amber-100">
+                  <option value="dragon">Three-Headed Dragon</option>
+                  <option value="wolf">Direwolf</option>
+                  <option value="lion">Crowned Lion</option>
+                  <option value="stag">Crowned Stag</option>
+                  <option value="rose">Golden Rose</option>
+                  <option value="kraken">Kraken</option>
+                  <option value="falcon">Moon Falcon</option>
+                  <option value="sun">Sun &amp; Spear</option>
+                  <option value="eagle">Imperial Eagle</option>
+                  <option value="crown">Iron Crown</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[10px] text-stone-400 block">Division</label>
+                <select id="custPattern" onchange="refreshCustomizerPreview()" class="w-full bg-stone-900 border border-stone-700 rounded-lg px-1.5 py-1 text-amber-100">
+                  <option value="solid">Solid Field</option>
+                  <option value="halved">Per Pale (Halved)</option>
+                  <option value="quartered">Quarterly</option>
+                  <option value="chevron">Royal Chevron</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[10px] text-stone-400 block">Field Color</label>
+                <input id="custColor1" type="color" value="#8b1e24" onchange="refreshCustomizerPreview()" class="w-full h-6 rounded bg-stone-900 border border-stone-700 cursor-pointer" />
+              </div>
+              <div>
+                <label class="text-[10px] text-stone-400 block">Sigil Color</label>
+                <input id="custColor2" type="color" value="#f59e0b" onchange="refreshCustomizerPreview()" class="w-full h-6 rounded bg-stone-900 border border-stone-700 cursor-pointer" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Col 3: Attribute Point-Buy & Personality Traits (4 cols) -->
+        <div class="lg:col-span-4 p-4 rounded-xl bg-black/45 border border-stone-800 flex flex-col justify-between space-y-2.5">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-cinzel text-xs uppercase tracking-wider text-amber-400">Attributes</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-600/40">
+                Points Left: <span id="custPointsLeft">12</span>
+              </span>
+            </div>
+            <div id="custStatsList" class="space-y-1.5 text-xs"></div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-cinzel text-xs uppercase tracking-wider text-amber-400">Personality Traits (Pick 3)</span>
+              <span id="custTraitCount" class="text-[11px] text-stone-400">3/3</span>
+            </div>
+            <div id="custTraitsGrid" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Launch -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-stone-800">
+        <div class="text-xs text-stone-400 flex items-center gap-2">
+          <i class="fa-solid fa-circle-info text-amber-400"></i>
+          <span>Tip: Drag or use WASD/Arrows to pan map, Scroll to zoom, Click armies &amp; provinces to command.</span>
+        </div>
+        <button onclick="launchCustomDynasty()" class="ck-btn-gold font-cinzel font-bold text-base px-8 py-3 rounded-xl tracking-wider w-full sm:w-auto flex items-center justify-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-crown"></i> Begin Reign
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. TOP HUD BAR: ANIMATED PORTRAIT, HERALDRY, RESOURCES, DATE & SPEED  -->
+  <!-- ===================================================================== -->
+  <header class="fixed top-2 left-2 right-2 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <!-- Left: Animated Ruler Portrait + Coat of Arms -->
+    <div onclick="openDynastyModal()" class="ck-panel rounded-xl px-2.5 py-1.5 flex items-center gap-2.5 pointer-events-auto cursor-pointer hover:border-amber-400 transition">
+      <div id="hudPortraitBox" class="w-11 h-11 rounded-lg bg-stone-900 border border-amber-500/60 overflow-hidden flex-shrink-0"></div>
+      <div id="hudSigilBox" class="w-8 h-9 flex-shrink-0 hidden sm:block"></div>
+      <div class="leading-tight">
+        <div class="flex items-center gap-1.5">
+          <span id="hudRulerName" class="font-cinzel font-bold text-xs sm:text-sm text-amber-100">Aegon VI</span>
+          <span id="hudAgeBadge" class="text-[10px] px-1.5 py-0.2 rounded bg-stone-800 text-amber-300 border border-stone-600">Age 24</span>
+        </div>
+        <div class="flex items-center gap-2 text-[11px] text-stone-400 mt-0.5">
+          <span id="hudHouseName" class="text-amber-300/90">House Targaryen</span>
+          <span>&bull;</span>
+          <span id="hudSeasonText" class="text-sky-300"><i class="fa-solid fa-snowflake"></i> Winter</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center: Core CK3 Resources -->
+    <div class="ck-panel rounded-xl px-2.5 py-1.5 flex flex-wrap items-center gap-1.5 sm:gap-2 pointer-events-auto text-xs">
+      <div class="stat-pill px-2 py-1 rounded-lg flex items-center gap-1.5" title="Gold Treasury & Monthly Net Income">
+        <i class="fa-solid fa-coins text-amber-400"></i>
+        <span id="resGold" class="font-bold text-amber-200">400</span>
+        <span id="resGoldDelta" class="text-[10px] text-emerald-400">+18</span>
+      </div>
+      <div class="stat-pill px-2 py-1 rounded-lg flex items-center gap-1.5" title="Prestige & Fame">
+        <i class="fa-solid fa-crown text-yellow-300"></i>
+        <span id="resPrestige" class="font-bold text-stone-100">450</span>
+      </div>
+      <div class="stat-pill px-2 py-1 rounded-lg flex items-center gap-1.5" title="Piety / Devotion">
+        <i class="fa-solid fa-hands-praying text-sky-300"></i>
+        <span id="resPiety" class="font-bold text-stone-100">220</span>
+      </div>
+      <div class="stat-pill px-2 py-1 rounded-lg flex items-center gap-1.5" title="Dynasty Renown (Used for Legacy Perks)">
+        <i class="fa-solid fa-shield-halved text-purple-300"></i>
+        <span id="resRenown" class="font-bold text-purple-200">300</span>
+      </div>
+      <div class="stat-pill px-2 py-1 rounded-lg flex items-center gap-1.5" title="Dread (Terrifies Vassals into Submission)">
+        <i class="fa-solid fa-skull text-red-400"></i>
+        <span id="resDread" class="font-bold text-red-200">35</span>
+      </div>
+      <div class="stat-pill px-2 py-1 rounded-lg flex items-center gap-1.5" title="Ruler Stress (100 causes a Mental Break!)">
+        <i class="fa-solid fa-brain text-rose-400"></i>
+        <span id="resStress" class="font-bold text-rose-200">12</span><span class="text-stone-500">/100</span>
+      </div>
+      <div class="stat-pill px-2 py-1 rounded-lg hidden xl:flex items-center gap-1.5" title="Active Schemes">
+        <i class="fa-solid fa-user-secret text-emerald-400"></i>
+        <span id="resSchemesCount" class="font-bold text-emerald-200">1/2</span>
+      </div>
+    </div>
+
+    <!-- Right: Date, Speed, Music & Save -->
+    <div class="ck-panel rounded-xl px-2.5 py-1.5 flex items-center gap-2 pointer-events-auto">
+      <div class="text-right pr-1">
+        <div id="hudDate" class="font-cinzel font-bold text-xs sm:text-sm text-amber-100">1 Nov 298 AC</div>
+        <div id="hudSpeedLabel" class="text-[10px] text-amber-400/90 uppercase tracking-wider">Normal (1x)</div>
+      </div>
+      <div class="flex items-center gap-1 bg-black/50 p-1 rounded-lg border border-stone-800">
+        <button onclick="setGameSpeed(0)" id="speedBtn0" class="w-7 h-7 rounded flex items-center justify-center text-xs text-stone-300" title="Pause (Space)"><i class="fa-solid fa-pause"></i></button>
+        <button onclick="setGameSpeed(1)" id="speedBtn1" class="w-7 h-7 rounded flex items-center justify-center text-xs bg-amber-800/80 text-amber-100 border border-amber-500/50" title="1x"><i class="fa-solid fa-play"></i></button>
+        <button onclick="setGameSpeed(2)" id="speedBtn2" class="w-7 h-7 rounded flex items-center justify-center text-xs text-stone-300" title="2x"><i class="fa-solid fa-forward"></i></button>
+        <button onclick="setGameSpeed(3)" id="speedBtn3" class="w-7 h-7 rounded flex items-center justify-center text-xs text-stone-300" title="3x"><i class="fa-solid fa-forward-fast"></i></button>
+      </div>
+      <button onclick="cycleMusicMood()" id="hudMusicBtn" class="ck-btn w-8 h-8 rounded-lg flex items-center justify-center text-xs" title="Cycle Soundtrack Theme">
+        <i class="fa-solid fa-music text-amber-400"></i>
+      </button>
+      <button onclick="saveCampaign()" class="ck-btn w-8 h-8 rounded-lg flex items-center justify-center text-xs" title="Save Dynasty">
+        <i class="fa-solid fa-floppy-disk text-emerald-400"></i>
+      </button>
+      <button onclick="reopenCustomizer()" class="ck-btn px-2.5 h-8 rounded-lg flex items-center gap-1 text-xs font-semibold" title="New Dynasty / Realm">
+        <i class="fa-solid fa-compass text-amber-400"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 3. LEFT DOCK: DYNASTY, PLOTS & SCHEMES, COUNCIL, STORY ARCS, ACTIVITIES-->
+  <!-- ===================================================================== -->
+  <aside class="fixed left-2 top-20 z-20 flex flex-col gap-1.5 pointer-events-auto">
+    <button onclick="openDynastyModal()" class="ck-btn w-11 h-10 sm:w-36 sm:px-3 rounded-xl flex items-center gap-2.5 text-left" title="Ruler, Heirs, Dynasty Legacies & Artifacts">
+      <i class="fa-solid fa-user-crown text-amber-400 w-4 text-center"></i>
+      <span class="hidden sm:inline text-xs font-semibold">Dynasty &amp; Heirs</span>
+    </button>
+    <button onclick="openIntrigueModal()" class="ck-btn w-11 h-10 sm:w-36 sm:px-3 rounded-xl flex items-center gap-2.5 text-left relative" title="Active Plots, Murder Schemes, Agents & Secrets">
+      <i class="fa-solid fa-masks-theater text-purple-400 w-4 text-center"></i>
+      <span class="hidden sm:inline text-xs font-semibold">Plots &amp; Schemes</span>
+      <span id="schemeReadyDot" class="hidden w-2.5 h-2.5 rounded-full bg-purple-400 animate-ping absolute top-1.5 right-1.5"></span>
+    </button>
+    <button onclick="openStoryArcsModal()" class="ck-btn w-11 h-10 sm:w-36 sm:px-3 rounded-xl flex items-center gap-2.5 text-left relative" title="Multi-Chapter Story Arcs & Realm Crises">
+      <i class="fa-solid fa-book-open text-rose-400 w-4 text-center"></i>
+      <span class="hidden sm:inline text-xs font-semibold">Story Chronicles</span>
+      <span class="w-2 h-2 rounded-full bg-rose-500 absolute top-1.5 right-1.5"></span>
+    </button>
+    <button onclick="openCouncilModal()" class="ck-btn w-11 h-10 sm:w-36 sm:px-3 rounded-xl flex items-center gap-2.5 text-left" title="Small Council, Vassal Agendas & Hold Court">
+      <i class="fa-solid fa-scale-balanced text-sky-400 w-4 text-center"></i>
+      <span class="hidden sm:inline text-xs font-semibold">Small Council</span>
+    </button>
+    <button onclick="openActivitiesModal()" class="ck-btn w-11 h-10 sm:w-36 sm:px-3 rounded-xl flex items-center gap-2.5 text-left" title="Grand Tournaments, Hunts, Murder Feasts & Pilgrimages">
+      <i class="fa-solid fa-trophy text-yellow-400 w-4 text-center"></i>
+      <span class="hidden sm:inline text-xs font-semibold">Activities</span>
+    </button>
+    <button onclick="openEconomyModal()" class="ck-btn w-11 h-10 sm:w-36 sm:px-3 rounded-xl flex items-center gap-2.5 text-left" title="Maritime Trade, Blockades & Iron Bank">
+      <i class="fa-solid fa-ship text-teal-400 w-4 text-center"></i>
+      <span class="hidden sm:inline text-xs font-semibold">Trade &amp; Bank</span>
+    </button>
+    <button id="dragonDockBtn" onclick="openDragonModal()" class="ck-btn-crimson w-11 h-10 sm:w-36 sm:px-3 rounded-xl flex items-center gap-2.5 text-left" title="Dragonpit: Hatch, Bond & Unleash Dracarys">
+      <i class="fa-solid fa-dragon text-amber-300 w-4 text-center"></i>
+      <span class="hidden sm:inline text-xs font-semibold">Dragonpit</span>
+    </button>
+  </aside>
+
+  <!-- MAP MODE & ZOOM CONTROLS (BOTTOM-LEFT ABOVE TICKER) -->
+  <div class="fixed left-2 bottom-14 z-20 flex items-center gap-1.5 pointer-events-auto">
+    <div class="ck-panel rounded-xl p-1 flex items-center gap-1 text-[11px]">
+      <button onclick="setMapMode('realms')" id="mapModeRealms" class="px-2.5 py-1 rounded-lg bg-amber-800/80 text-amber-100 font-semibold">Realms</button>
+      <button onclick="setMapMode('intrigue')" id="mapModeIntrigue" class="px-2.5 py-1 rounded-lg text-stone-300 hover:bg-stone-800">Secrets</button>
+      <button onclick="setMapMode('wealth')" id="mapModeWealth" class="px-2.5 py-1 rounded-lg text-stone-300 hover:bg-stone-800">Wealth</button>
+    </div>
+    <div class="ck-panel rounded-xl p-1 flex items-center gap-1 text-xs">
+      <button onclick="zoomMap(1.15)" class="w-7 h-7 rounded-lg hover:bg-stone-800 text-amber-200"><i class="fa-solid fa-plus"></i></button>
+      <button onclick="zoomMap(0.85)" class="w-7 h-7 rounded-lg hover:bg-stone-800 text-amber-200"><i class="fa-solid fa-minus"></i></button>
+      <button onclick="resetCamera()" class="w-7 h-7 rounded-lg hover:bg-stone-800 text-amber-200" title="Center Map"><i class="fa-solid fa-crosshairs"></i></button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. RIGHT PROVINCE & RULER INSPECTOR PANEL                             -->
+  <!-- ===================================================================== -->
+  <aside id="inspectorPanel" class="fixed right-2 top-20 bottom-14 z-20 w-80 sm:w-96 ck-panel rounded-2xl p-4 flex flex-col justify-between transition-transform duration-200 translate-x-[115%]">
+    <div class="overflow-y-auto pr-1 space-y-3" id="inspectorContent"></div>
+    <div class="pt-2.5 border-t border-stone-800">
+      <button onclick="closeInspector()" class="ck-btn px-3 py-1.5 rounded-lg text-xs w-full">
+        <i class="fa-solid fa-xmark mr-1"></i> Close Inspector
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- 5. BOTTOM CHRONICLE & SELECTED ARMY BAR                               -->
+  <!-- ===================================================================== -->
+  <footer class="fixed bottom-2 left-2 right-2 z-20 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 pointer-events-none">
+    <div id="selectedArmyBar" class="hidden ck-panel rounded-xl px-3.5 py-1.5 pointer-events-auto flex items-center justify-between gap-3 border-amber-500/80">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-shield-halved text-amber-400"></i>
+        <div>
+          <div id="selArmyName" class="font-cinzel font-bold text-xs text-amber-100">Royal Host</div>
+          <div id="selArmyStats" class="text-[11px] text-stone-300">2,600 Men &bull; Morale 100%</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="dracarysBtn" onclick="toggleArmyDragonSupport()" class="hidden ck-btn-crimson px-2.5 py-1 rounded-lg text-xs font-bold">
+          <i class="fa-solid fa-fire"></i> Dracarys
+        </button>
+        <button onclick="disbandSelectedArmy()" class="ck-btn px-2 py-1 rounded-lg text-xs" title="Disband Army">
+          <i class="fa-solid fa-ban"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="ck-panel rounded-xl px-3.5 py-1.5 pointer-events-auto flex items-center gap-2.5 flex-1 max-w-2xl ml-auto overflow-hidden">
+      <span class="w-6 h-6 rounded-full bg-red-900 border border-red-500 flex items-center justify-center text-[10px] text-amber-200 flex-shrink-0">
+        <i class="fa-solid fa-feather-pointed"></i>
+      </span>
+      <div id="chronicleFeed" class="font-crimson text-sm sm:text-base text-stone-200 truncate">
+        Welcome to Sovereign &amp; Shadow: Grand Edition. Click any province, lord, or army on the continent.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- 6. UNIVERSAL MODAL (PLOTS, STORY ARCS, DYNASTY, ACTIVITIES, EVENTS)   -->
+  <!-- ===================================================================== -->
+  <div id="universalModal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/78 backdrop-blur-sm p-2.5 sm:p-5">
+    <div class="ck-panel w-full max-w-4xl rounded-2xl border-2 border-[#785d32] overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-5 py-3 bg-gradient-to-r from-[#292119] via-[#1b1612] to-[#292119] border-b border-stone-700/80 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i id="modalIcon" class="fa-solid fa-crown text-amber-400"></i>
+          <h3 id="modalTitle" class="font-cinzel font-bold text-base sm:text-lg text-amber-100">Royal Court</h3>
+        </div>
+        <button id="modalCloseBtn" onclick="closeUniversalModal()" class="w-8 h-8 rounded-lg bg-stone-900 hover:bg-red-950 border border-stone-700 text-stone-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="modalBody" class="p-4 sm:p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * SOVEREIGN & SHADOW: CROWN OF IRON & FIRE — GRAND EDITION
+     * Comprehensive Grand Strategy, Intrigue & Dynasty RPG Engine
+     * =========================================================================
+     */
+
+    // -------------------------------------------------------------------------
+    // 1. MULTI-TRACK WEB AUDIO API SYMPHONIC & MEDIEVAL MUSIC ENGINE
+    // -------------------------------------------------------------------------
+    class GrandSoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.mood = 'got'; // 'got', 'court', 'tavern', 'mute'
+        this.loopTimer = null;
+        this.step = 0;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      setMood(mood) {
+        this.mood = mood;
+        this.stopMusic();
+        if (mood !== 'mute') {
+          this.init();
+          this.startMusicLoop();
+        }
+      }
+
+      stopMusic() {
+        if (this.loopTimer) {
+          clearInterval(this.loopTimer);
+          this.loopTimer = null;
+        }
+      }
+
+      startMusicLoop() {
+        this.stopMusic();
+        this.step = 0;
+        const intervalMs = this.mood === 'tavern' ? 380 : this.mood === 'got' ? 520 : 620;
+
+        const playStep = () => {
+          if (this.mood === 'mute' || !this.ctx) return;
+          const now = this.ctx.currentTime;
+
+          if (this.mood === 'got') {
+            // Dark Cello Ostinato + Deep War Drum pulse (D minor / Phrygian)
+            const bassSeq = [146.83, 146.83, 174.61, 164.81, 130.81, 130.81, 146.83, 110.00];
+            const melodySeq = [293.66, 0, 349.23, 329.63, 261.63, 293.66, 220.00, 0];
+            const fBass = bassSeq[this.step % bassSeq.length];
+            const fMel = melodySeq[this.step % melodySeq.length];
+
+            // Warm Cello Sawtooth with Lowpass Filter
+            const osc = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(fBass, now);
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(420, now);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.045, now + 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.58);
+
+            if (fMel > 0 && this.step % 2 === 0) {
+              const mOsc = this.ctx.createOscillator();
+              const mGain = this.ctx.createGain();
+              mOsc.type = 'triangle';
+              mOsc.frequency.setValueAtTime(fMel, now);
+              mGain.gain.setValueAtTime(0.001, now);
+              mGain.gain.linearRampToValueAtTime(0.03, now + 0.1);
+              mGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+              mOsc.connect(mGain);
+              mGain.connect(this.ctx.destination);
+              mOsc.start(now);
+              mOsc.stop(now + 0.95);
+            }
+
+            // Deep War Drum every 4 beats
+            if (this.step % 4 === 0) {
+              this.playDrumThud(now);
+            }
+          } else if (this.mood === 'court') {
+            // Courtly Harp & Lute Arpeggio (D Dorian)
+            const notes = [293.66, 349.23, 440.00, 523.25, 493.88, 440.00, 349.23, 329.63];
+            const f = notes[this.step % notes.length];
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.04, now + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.1);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 1.15);
+          } else if (this.mood === 'tavern') {
+            // Lively Medieval Jig
+            const jig = [293.66, 329.63, 349.23, 440.00, 349.23, 329.63, 293.66, 220.00];
+            const f = jig[this.step % jig.length];
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, now);
+            gain.gain.setValueAtTime(0.038, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.36);
+          }
+          this.step++;
+        };
+
+        playStep();
+        this.loopTimer = setInterval(playStep, intervalMs);
+      }
+
+      playDrumThud(now) {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(95, now);
+        osc.frequency.exponentialRampToValueAtTime(36, now + 0.28);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.32);
+      }
+
+      playClick() {
+        if (this.mood === 'mute') return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(540, now);
+        osc.frequency.exponentialRampToValueAtTime(240, now + 0.05);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      }
+
+      playCoins() {
+        if (this.mood === 'mute') return;
+        this.init();
+        const now = this.ctx.currentTime;
+        [1318, 1760].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + i * 0.06);
+          gain.gain.setValueAtTime(0.05, now + i * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.22);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.06);
+          osc.stop(now + i * 0.06 + 0.24);
+        });
+      }
+
+      playSwordClash() {
+        if (this.mood === 'mute') return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(860, now);
+        osc.frequency.exponentialRampToValueAtTime(170, now + 0.2);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.23);
+      }
+
+      playDragonRoar() {
+        if (this.mood === 'mute') return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(165, now);
+        osc.frequency.exponentialRampToValueAtTime(48, now + 1.0);
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 1.1);
+      }
+
+      playRavenCaw() {
+        if (this.mood === 'mute') return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.linearRampToValueAtTime(290, now + 0.18);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.22);
+      }
+    }
+
+    const sfx = new GrandSoundEngine();
+
+    // -------------------------------------------------------------------------
+    // 2. CUSTOM ANIMATED SVG PORTRAIT & COAT OF ARMS GENERATORS
+    // -------------------------------------------------------------------------
+    function buildPortraitSVG(appearance, mood = 'neutral', size = 128) {
+      const { hairStyle = 'long', hairColor = '#f1f5f9', beard = 'none', attire = 'dragon_crown' } = appearance || {};
+
+      // Back Hair
+      let backHair = '';
+      if (hairStyle === 'long' || hairStyle === 'braids') {
+        backHair = `<path d="M24 38 C18 65 20 92 26 105 H74 C80 92 82 65 76 38 Z" fill="${hairColor}" opacity="0.92"/>`;
+      } else if (hairStyle === 'noble') {
+        backHair = `<path d="M26 38 C22 58 24 76 30 85 H70 C76 76 78 58 74 38 Z" fill="${hairColor}"/>`;
+      }
+
+      // Attire / Cloak
+      let cloakSVG = `<path d="M16 112 C20 84 34 78 50 78 C66 78 80 84 84 112 Z" fill="#451a1a" stroke="#d4af37" stroke-width="1.5"/>`;
+      if (attire === 'fur_cloak') {
+        cloakSVG = `
+          <path d="M14 112 C18 82 32 76 50 76 C68 76 82 82 86 112 Z" fill="#334155"/>
+          <path d="M22 86 Q50 96 78 86 L82 96 Q50 105 18 96 Z" fill="#64748b" stroke="#94a3b8" stroke-width="1"/>
+        `;
+      } else if (attire === 'shadow_hood') {
+        cloakSVG = `
+          <path d="M14 112 C18 82 32 76 50 76 C68 76 82 82 86 112 Z" fill="#18181b" stroke="#6b21a8" stroke-width="1.5"/>
+          <path d="M22 44 C22 20 78 20 78 44 L84 85 H16 Z" fill="#18181b" opacity="0.55"/>
+        `;
+      } else if (attire === 'gold_crown') {
+        cloakSVG = `<path d="M16 112 C20 84 34 78 50 78 C66 78 80 84 84 112 Z" fill="#1e3a8a" stroke="#facc15" stroke-width="2"/>`;
+      }
+
+      // Beard
+      let beardSVG = '';
+      if (beard === 'royal') {
+        beardSVG = `<path d="M33 56 C33 74 67 74 67 56 C63 66 37 66 33 56 Z" fill="${hairColor}"/>`;
+      } else if (beard === 'stubble') {
+        beardSVG = `<path d="M34 56 C35 70 65 70 66 56" fill="none" stroke="${hairColor}" stroke-width="3" opacity="0.45"/>`;
+      }
+
+      // Crown / Headgear
+      let crownSVG = '';
+      if (attire === 'dragon_crown') {
+        crownSVG = `<path d="M30 28 L34 16 L42 23 L50 13 L58 23 L66 16 L70 28 Z" fill="#b91c1c" stroke="#f59e0b" stroke-width="1.5"/>`;
+      } else if (attire === 'gold_crown') {
+        crownSVG = `<path d="M31 28 L35 18 L43 24 L50 16 L57 24 L65 18 L69 28 Z" fill="#eab308" stroke="#fef08a" stroke-width="1.2"/>`;
+      }
+
+      // Expression Mouth & Brows
+      let mouth = `<path d="M44 62 Q50 64 56 62" stroke="#7c2d12" stroke-width="1.8" fill="none"/>`;
+      let sweat = '';
+      if (mood === 'smirk') {
+        mouth = `<path d="M44 62 Q51 65 57 59" stroke="#7c2d12" stroke-width="1.8" fill="none"/>`;
+      } else if (mood === 'stressed') {
+        mouth = `<path d="M44 64 Q50 60 56 64" stroke="#7c2d12" stroke-width="1.8" fill="none"/>`;
+        sweat = `<path d="M67 42 C69 46 69 49 67 49 C65 49 65 46 67 42 Z" fill="#38bdf8"/>`;
+      }
+
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg">
+          <g class="portrait-breathe">
+            ${backHair}
+            ${cloakSVG}
+            <!-- Neck -->
+            <rect x="43" y="66" width="14" height="14" rx="4" fill="#e5b899"/>
+            <!-- Head -->
+            <ellipse cx="50" cy="47" rx="17" ry="22" fill="#f1c7a8" stroke="#c89674" stroke-width="1"/>
+            <!-- Front Hair Fringe -->
+            <path d="M32 42 C32 23 68 23 68 42 C63 32 37 32 32 42 Z" fill="${hairColor}"/>
+            <!-- Blinking Eyes -->
+            <g class="portrait-eyes">
+              <ellipse cx="43" cy="45" rx="2.6" ry="1.8" fill="#1e293b"/>
+              <ellipse cx="57" cy="45" rx="2.6" ry="1.8" fill="#1e293b"/>
+              <path d="M39 41 L46 42" stroke="#334155" stroke-width="1.4"/>
+              <path d="M61 41 L54 42" stroke="#334155" stroke-width="1.4"/>
+            </g>
+            <!-- Nose & Mouth -->
+            <path d="M50 46 L48.5 54 L51.5 54" stroke="#c89674" stroke-width="1.3" fill="none"/>
+            ${beardSVG}
+            ${mouth}
+            ${sweat}
+            ${crownSVG}
+          </g>
+        </svg>
+      `;
+    }
+
+    function buildCoatOfArmsSVG(c1, c2, emblem = 'dragon', pattern = 'solid', size = 44) {
+      const uid = `coa_${c1.replace('#','')}_${c2.replace('#','')}_${pattern}`;
+      let bgDef = `<rect x="0" y="0" width="50" height="56" fill="${c1}"/>`;
+      if (pattern === 'halved') {
+        bgDef = `<rect x="0" y="0" width="25" height="56" fill="${c1}"/><rect x="25" y="0" width="25" height="56" fill="${c2}"/>`;
+      } else if (pattern === 'quartered') {
+        bgDef = `
+          <rect x="0" y="0" width="25" height="28" fill="${c1}"/>
+          <rect x="25" y="0" width="25" height="28" fill="${c2}"/>
+          <rect x="0" y="28" width="25" height="28" fill="${c2}"/>
+          <rect x="25" y="28" width="25" height="28" fill="${c1}"/>
+        `;
+      } else if (pattern === 'chevron') {
+        bgDef = `<rect x="0" y="0" width="50" height="56" fill="${c1}"/><polygon points="5,38 25,20 45,38 45,46 25,28 5,46" fill="${c2}" opacity="0.5"/>`;
+      }
+
+      const emblemCol = pattern === 'halved' || pattern === 'quartered' ? '#ffffff' : c2;
+      const icons = {
+        dragon: `<path d="M25 11 C32 11 36 16 34 22 C32 26 27 25 26 30 L32 34 L24 35 L21 30 C16 27 15 20 20 15 C22 13 23 11 25 11 Z" fill="${emblemCol}"/>`,
+        wolf: `<path d="M15 14 L20 20 L25 17 L30 20 L35 14 L36 26 L25 36 L14 26 Z" fill="${emblemCol}"/>`,
+        lion: `<circle cx="25" cy="22" r="8" fill="${emblemCol}"/><path d="M18 14 L22 18 M32 14 L28 18 M25 30 V36" stroke="${emblemCol}" stroke-width="2.5"/>`,
+        stag: `<path d="M25 20 L29 28 L25 35 L21 28 Z M21 20 L16 12 M18 16 L14 16 M29 20 L34 12 M32 16 L36 16" stroke="${emblemCol}" stroke-width="2.2" fill="${emblemCol}"/>`,
+        rose: `<circle cx="25" cy="23" r="8" fill="${emblemCol}"/><circle cx="25" cy="23" r="4" fill="${c1}"/>`,
+        kraken: `<path d="M25 12 C29 12 31 16 30 21 L35 29 M28 22 L31 34 M25 22 V35 M22 22 L19 34 M20 21 L15 29 C19 16 21 12 25 12 Z" stroke="${emblemCol}" stroke-width="2.2" fill="none"/>`,
+        falcon: `<path d="M11 20 L21 18 L25 12 L29 18 L39 20 L31 26 L33 34 L25 29 L17 34 L19 26 Z" fill="${emblemCol}"/>`,
+        sun: `<circle cx="25" cy="23" r="6" fill="${emblemCol}"/><path d="M25 11 V35 M13 23 H37 M16 14 L34 32 M34 14 L16 32" stroke="${emblemCol}" stroke-width="2"/>`,
+        eagle: `<path d="M10 18 L21 16 L25 11 L29 16 L40 18 L31 25 L34 34 L25 28 L16 34 L19 25 Z" fill="${emblemCol}"/>`,
+        crown: `<path d="M12 28 L14 16 L20 22 L25 13 L30 22 L36 16 L38 28 Z M13 30 H37 V33 H13 Z" fill="${emblemCol}"/>`
+      };
+
+      return `
+        <svg width="${size}" height="${size * 1.12}" viewBox="0 0 50 56" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="${uid}">
+              <path d="M5 4 H45 V26 C45 40 25 52 25 52 C25 52 5 40 5 26 Z"/>
+            </clipPath>
+          </defs>
+          <g clip-path="url(#${uid})">${bgDef}</g>
+          <path d="M5 4 H45 V26 C45 40 25 52 25 52 C25 52 5 40 5 26 Z" fill="none" stroke="#d4af37" stroke-width="2.6"/>
+          ${icons[emblem] || icons.dragon}
+        </svg>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. AUTHENTIC GEOGRAPHIC CONTINENT MAPS & SCENARIO DATA
+    // -------------------------------------------------------------------------
+    const PERSONALITY_TRAITS = [
+      { id: 'Ambitious', desc: '+2 Martial, +2 Intrigue, +15% Scheme Power' },
+      { id: 'Deceitful', desc: '+3 Intrigue, +20% Plot Secrecy' },
+      { id: 'Just', desc: '+2 Diplomacy, +2 Stewardship, +15 Vassal Opinion' },
+      { id: 'Wrathful', desc: '+3 Martial, +20 Dread, +10% Stress Gain' },
+      { id: 'Compassionate', desc: '+3 Diplomacy, -20% Stress Gain, -15 Dread' },
+      { id: 'Paranoid', desc: '+2 Intrigue, +25% Enemy Plot Defense' },
+      { id: 'Dragonrider', desc: '+3 Martial, +25 Dragon Power & Bonding' },
+      { id: 'Greedy', desc: '+3 Stewardship, +15% Tax Income' }
+    ];
+
+    const WORLD_DATA = {
+      westeros: {
+        name: 'Westeros: Fire & Blood',
+        startYear: 298,
+        // Authentic Westeros geographic polygon silhouette (normalized 0..1)
+        continentPolys: [
+          // Main Westeros Landmass (from Frostfangs & The Wall down to Dorne)
+          [
+            [0.37, 0.04], [0.51, 0.04], [0.54, 0.11], [0.51, 0.16], [0.53, 0.25],
+            [0.49, 0.34], [0.53, 0.38], [0.60, 0.40], [0.62, 0.47], [0.55, 0.51],
+            [0.61, 0.56], [0.59, 0.63], [0.63, 0.71], [0.58, 0.78], [0.52, 0.81],
+            [0.58, 0.86], [0.56, 0.92], [0.43, 0.92], [0.41, 0.85], [0.32, 0.86],
+            [0.27, 0.78], [0.29, 0.67], [0.24, 0.58], [0.29, 0.51], [0.34, 0.46],
+            [0.32, 0.37], [0.36, 0.29], [0.33, 0.21], [0.36, 0.11]
+          ],
+          // Iron Islands (Pyke)
+          [[0.23, 0.42], [0.27, 0.41], [0.28, 0.46], [0.23, 0.47]],
+          // Dragonstone Island
+          [[0.64, 0.52], [0.68, 0.51], [0.69, 0.56], [0.64, 0.56]],
+          // Western Coast of Essos / Free Cities (Braavos & Pentos)
+          [[0.78, 0.26], [0.97, 0.24], [0.97, 0.78], [0.76, 0.75], [0.74, 0.60], [0.79, 0.48], [0.75, 0.35]]
+        ],
+        rivers: [
+          // The Trident
+          [[0.38, 0.39], [0.44, 0.45], [0.53, 0.49]],
+          // Blackwater Rush
+          [[0.40, 0.57], [0.49, 0.58], [0.57, 0.59]],
+          // The Mander
+          [[0.42, 0.66], [0.35, 0.72], [0.29, 0.77]]
+        ],
+        mountains: [
+          { x: 0.53, y: 0.42, label: 'Mountains of the Moon' },
+          { x: 0.30, y: 0.57, label: 'Westerlands Hills' },
+          { x: 0.45, y: 0.82, label: 'Red Mountains' }
+        ],
+        provinces: [
+          { id: 'the_wall', name: 'Castle Black & The Wall', owner: 'nights_watch', x: 0.45, y: 0.11, r: 34, terrain: 'mountains', coastal: true, goldYield: 6, levies: 1800, dev: 14, fort: 5, secret: 'Ancient Horn of Winter hidden beneath Frostfangs' },
+          { id: 'winterfell', name: 'Winterfell & Wolfswood', owner: 'stark', x: 0.42, y: 0.23, r: 44, terrain: 'forest', coastal: false, goldYield: 14, levies: 3200, dev: 22, fort: 4, secret: 'Crypts hold a forgotten Targaryen bridal harp' },
+          { id: 'white_harbor', name: 'White Harbor', owner: 'stark', x: 0.48, y: 0.30, r: 34, terrain: 'plains', coastal: true, goldYield: 15, levies: 2100, dev: 24, fort: 3, secret: 'Secret silver fleet hidden up the White Knife' },
+          { id: 'pyke', name: 'Pyke & Iron Islands', owner: 'greyjoy', x: 0.25, y: 0.44, r: 30, terrain: 'hills', coastal: true, goldYield: 9, levies: 2100, dev: 15, fort: 4, secret: 'Euron Crow’s Eye possesses a Valyrian Dragonbinder horn' },
+          { id: 'riverrun', name: 'Riverrun & Harrenhal', owner: 'tully', x: 0.42, y: 0.46, r: 38, terrain: 'plains', coastal: false, goldYield: 14, levies: 2500, dev: 23, fort: 4, secret: 'Cursed vaults of Harrenhal hide lost gold chests' },
+          { id: 'eyrie', name: 'The Eyrie & The Vale', owner: 'arryn', x: 0.54, y: 0.43, r: 36, terrain: 'mountains', coastal: true, goldYield: 13, levies: 2400, dev: 22, fort: 5, secret: 'Lord Protector secretly siphons Gulltown tariffs' },
+          { id: 'casterly_rock', name: 'Casterly Rock', owner: 'lannister', x: 0.30, y: 0.57, r: 40, terrain: 'mountains', coastal: true, goldYield: 26, levies: 3300, dev: 32, fort: 5, secret: 'The gold veins beneath the Rock are running thin' },
+          { id: 'kings_landing', name: "King's Landing", owner: 'baratheon', x: 0.55, y: 0.59, r: 42, terrain: 'plains', coastal: true, goldYield: 24, levies: 3200, dev: 38, fort: 4, secret: 'Thousands of jars of Aerys’s Wildfire lie under the streets' },
+          { id: 'dragonstone', name: 'Dragonstone', owner: 'targaryen', x: 0.66, y: 0.54, r: 32, terrain: 'mountains', coastal: true, goldYield: 14, levies: 2300, dev: 24, fort: 4, secret: 'Cavern of Dragonglass & ancient dragon eggs' },
+          { id: 'highgarden', name: 'Highgarden & Oldtown', owner: 'tyrell', x: 0.34, y: 0.73, r: 44, terrain: 'plains', coastal: true, goldYield: 22, levies: 3600, dev: 31, fort: 3, secret: 'The Citadel archives hold the true lineage of kings' },
+          { id: 'storms_end', name: "Storm's End", owner: 'baratheon', x: 0.57, y: 0.71, r: 36, terrain: 'forest', coastal: true, goldYield: 13, levies: 2400, dev: 21, fort: 5, secret: 'Shadowbinder priestess operates beneath the drum tower' },
+          { id: 'sunspear', name: 'Sunspear & Dorne', owner: 'martell', x: 0.50, y: 0.87, r: 40, terrain: 'desert', coastal: true, goldYield: 14, levies: 2300, dev: 23, fort: 3, secret: 'Secret marriage pact signed in Braavos' },
+          { id: 'braavos', name: 'Braavos & Pentos', owner: 'free_cities', x: 0.84, y: 0.44, r: 42, terrain: 'plains', coastal: true, goldYield: 25, levies: 2600, dev: 36, fort: 4, secret: 'The Faceless Men accept contracts in the House of Black & White' }
+        ],
+        factions: {
+          targaryen: { name: 'House Targaryen', ruler: 'Queen Daenerys', color: '#991b1b', opinion: 100, intrigue: 14 },
+          stark: { name: 'House Stark', ruler: 'Lord Eddard Stark', color: '#475569', opinion: 30, intrigue: 9 },
+          lannister: { name: 'House Lannister', ruler: 'Lord Tywin Lannister', color: '#b91c1c', opinion: -25, intrigue: 18 },
+          baratheon: { name: 'House Baratheon', ruler: 'King Robert Baratheon', color: '#ca8a04', opinion: -35, intrigue: 11 },
+          tyrell: { name: 'House Tyrell', ruler: 'Lord Mace Tyrell', color: '#15803d', opinion: 20, intrigue: 15 },
+          arryn: { name: 'House Arryn', ruler: 'Lady Lysa Arryn', color: '#0284c7', opinion: 15, intrigue: 12 },
+          tully: { name: 'House Tully', ruler: 'Lord Hoster Tully', color: '#1d4ed8', opinion: 25, intrigue: 11 },
+          greyjoy: { name: 'House Greyjoy', ruler: 'Lord Balon Greyjoy', color: '#374151', opinion: -30, intrigue: 13 },
+          martell: { name: 'House Martell', ruler: 'Prince Doran Martell', color: '#ea580c', opinion: 35, intrigue: 17 },
+          nights_watch: { name: "The Night's Watch", ruler: 'Lord Commander Mormont', color: '#18181b', opinion: 55, intrigue: 10 },
+          free_cities: { name: 'Iron Bank & Free Cities', ruler: 'Sealord of Braavos', color: '#0d9488', opinion: 15, intrigue: 19 }
+        },
+        seaLanes: [
+          ['dragonstone', 'kings_landing'],
+          ['dragonstone', 'braavos'],
+          ['white_harbor', 'braavos'],
+          ['kings_landing', 'sunspear'],
+          ['casterly_rock', 'highgarden'],
+          ['pyke', 'casterly_rock']
+        ]
+      },
+
+      europe: {
+        name: 'Medieval Europe (1066 AD)',
+        startYear: 1066,
+        continentPolys: [
+          // Britannia
+          [[0.18, 0.16], [0.25, 0.15], [0.28, 0.34], [0.19, 0.36], [0.17, 0.25]],
+          // Iberia, Francia, HRE, Italia & Balkans
+          [
+            [0.14, 0.62], [0.27, 0.56], [0.29, 0.44], [0.42, 0.38], [0.58, 0.35],
+            [0.72, 0.42], [0.85, 0.58], [0.92, 0.72], [0.76, 0.78], [0.68, 0.65],
+            [0.56, 0.63], [0.55, 0.76], [0.48, 0.74], [0.44, 0.60], [0.33, 0.62],
+            [0.25, 0.78], [0.13, 0.76]
+          ],
+          // Scandinavia
+          [[0.41, 0.06], [0.56, 0.05], [0.58, 0.24], [0.45, 0.27], [0.39, 0.17]]
+        ],
+        rivers: [
+          [[0.30, 0.46], [0.37, 0.48], [0.44, 0.45]],
+          [[0.48, 0.42], [0.60, 0.49], [0.73, 0.56]]
+        ],
+        mountains: [
+          { x: 0.47, y: 0.55, label: 'The Alps' },
+          { x: 0.25, y: 0.61, label: 'Pyrenees' }
+        ],
+        provinces: [
+          { id: 'london', name: 'London & Wessex', owner: 'england', x: 0.23, y: 0.31, r: 36, terrain: 'plains', coastal: true, goldYield: 16, levies: 2500, dev: 25, fort: 3, secret: 'Saxon earls plot a winter uprising in Mercia' },
+          { id: 'york', name: 'York & Northumbria', owner: 'england', x: 0.22, y: 0.20, r: 34, terrain: 'hills', coastal: true, goldYield: 11, levies: 1900, dev: 17, fort: 2, secret: 'Norse longships scout the Humber estuary' },
+          { id: 'paris', name: 'Paris & Francia', owner: 'france', x: 0.34, y: 0.46, r: 40, terrain: 'plains', coastal: false, goldYield: 18, levies: 2700, dev: 28, fort: 4, secret: 'Royal treasurer skims crusade tithes' },
+          { id: 'aquitaine', name: 'Duchy of Aquitaine', owner: 'france', x: 0.30, y: 0.56, r: 36, terrain: 'forest', coastal: true, goldYield: 14, levies: 2200, dev: 22, fort: 2, secret: 'Troubadours carry coded letters to Castile' },
+          { id: 'castile', name: 'Kingdom of Castile', owner: 'castile', x: 0.20, y: 0.69, r: 40, terrain: 'mountains', coastal: true, goldYield: 13, levies: 2400, dev: 20, fort: 3, secret: 'Lost Visigothic crown buried near Toledo' },
+          { id: 'hre_rhine', name: 'Rhineland & Aachen', owner: 'hre', x: 0.46, y: 0.43, r: 42, terrain: 'forest', coastal: false, goldYield: 17, levies: 3000, dev: 26, fort: 3, secret: 'Prince-Electors secretly negotiate with the Pope' },
+          { id: 'bohemia', name: 'Kingdom of Bohemia', owner: 'hre', x: 0.58, y: 0.44, r: 38, terrain: 'mountains', coastal: false, goldYield: 15, levies: 2500, dev: 22, fort: 3, secret: 'Silver mines of Kutná Hora yield double' },
+          { id: 'rome', name: 'Rome & Papal States', owner: 'papacy', x: 0.51, y: 0.67, r: 36, terrain: 'hills', coastal: true, goldYield: 21, levies: 1900, dev: 34, fort: 4, secret: 'Vatican vaults contain forged donation charters' },
+          { id: 'scandinavia', name: 'Kingdom of Norway', owner: 'norway', x: 0.48, y: 0.16, r: 40, terrain: 'mountains', coastal: true, goldYield: 10, levies: 2600, dev: 15, fort: 2, secret: 'Varangian veterans return with Byzantine gold' },
+          { id: 'hungary', name: 'Kingdom of Hungary', owner: 'hungary', x: 0.66, y: 0.53, r: 38, terrain: 'plains', coastal: false, goldYield: 13, levies: 2300, dev: 19, fort: 2, secret: 'Steppe scouts report eastern horse lords' },
+          { id: 'constantinople', name: 'Constantinople', owner: 'byzantium', x: 0.80, y: 0.68, r: 44, terrain: 'hills', coastal: true, goldYield: 25, levies: 3200, dev: 39, fort: 5, secret: 'Formula for Greek Fire locked in imperial archive' }
+        ],
+        factions: {
+          england: { name: 'Kingdom of England', ruler: 'King William', color: '#991b1b', opinion: 100, intrigue: 13 },
+          france: { name: 'Kingdom of France', ruler: 'King Philippe I', color: '#1d4ed8', opinion: 20, intrigue: 15 },
+          castile: { name: 'Kingdom of Castile', ruler: 'King Sancho II', color: '#d97706', opinion: 35, intrigue: 12 },
+          hre: { name: 'Holy Roman Empire', ruler: 'Emperor Heinrich IV', color: '#ca8a04', opinion: 10, intrigue: 14 },
+          papacy: { name: 'The Papacy', ruler: 'Pope Alexander II', color: '#eab308', opinion: 55, intrigue: 16 },
+          norway: { name: 'Kingdom of Norway', ruler: 'King Olaf III', color: '#0369a1', opinion: -30, intrigue: 11 },
+          hungary: { name: 'Kingdom of Hungary', ruler: 'King Solomon', color: '#15803d', opinion: 25, intrigue: 12 },
+          byzantium: { name: 'Byzantine Empire', ruler: 'Basileus Romanos IV', color: '#6b21a8', opinion: 25, intrigue: 17 }
+        },
+        seaLanes: [
+          ['london', 'york'],
+          ['london', 'scandinavia'],
+          ['aquitaine', 'castile'],
+          ['rome', 'constantinople']
+        ]
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // 4. MASTER GAME STATE
+    // -------------------------------------------------------------------------
+    const state = {
+      scenarioKey: 'westeros',
+      customDraft: {
+        stats: { diplomacy: 10, martial: 12, stewardship: 10, intrigue: 12, learning: 10 },
+        pointsLeft: 12,
+        traits: ['Ambitious', 'Deceitful', 'Dragonrider']
+      },
+      playerFaction: 'targaryen',
+      ruler: null,
+      heir: null,
+      generation: 1,
+      provinces: [],
+      factions: {},
+      seaLanes: [],
+      blockadedProvinces: new Set(),
+      armies: [],
+      councilorsOnMap: [],
+      selectedArmyId: null,
+      selectedProvinceId: null,
+      hoveredProvinceId: null,
+      mapMode: 'realms', // 'realms' | 'intrigue' | 'wealth'
+
+      // Time & Seasons
+      day: 1, month: 11, year: 298,
+      speed: 1,
+      lastTickTime: 0,
+
+      // Multi-Layered Plots & Schemes Engine
+      schemes: [],
+      hooks: [
+        { target: 'Lord Petyr Baelish', strength: 'Strong Hook', reason: 'Embezzled Crown Gold' },
+        { target: 'Commander of City Watch', strength: 'Weak Hook', reason: 'Secret Gambling Debts' }
+      ],
+
+      // Multi-Chapter Narrative Story Arcs
+      storyArcs: [],
+
+      // Council
+      council: [],
+
+      // Dynasty Legacies & Artifacts
+      legacies: {
+        warfare: { name: 'Blood of Conquerors', level: 1, max: 5, bonus: '+10% Levy & Battle Damage' },
+        shadow: { name: 'Web of Whispers', level: 1, max: 5, bonus: '+15% Scheme Power & Secrecy' },
+        law: { name: 'Sovereign Majesty', level: 0, max: 5, bonus: '+15% Vassal Tax & Opinion' },
+        dragonlore: { name: 'Valyrian Bloodline', level: 1, max: 5, bonus: '+20 Dragon Power & Hatching' }
+      },
+      artifacts: [
+        { id: 'sword', name: 'Blackfyre / Valyrian Greatsword', slot: 'Weapon', equipped: true, bonus: '+4 Martial, +15 Dread' },
+        { id: 'crown', name: 'Crown of Iron & Ruby', slot: 'Regalia', equipped: true, bonus: '+3 Diplomacy, +10 Prestige/mo' },
+        { id: 'dagger', name: 'Whispering Shadow Dagger', slot: 'Trinket', equipped: true, bonus: '+4 Intrigue, +15% Plot Speed' }
+      ],
+
+      // Dragons & Iron Bank
+      dragons: [
+        { id: 'drogon', name: 'Drogon', title: 'The Winged Shadow', age: 'Adult Wyrm', power: 90, bonded: true, status: 'Bonded', flameColor: '#ef4444' },
+        { id: 'rhaegal', name: 'Rhaegal', title: 'The Jade Terror', age: 'Egg (Petrified)', power: 0, bonded: false, status: 'Unhatched', flameColor: '#f97316' },
+        { id: 'viserion', name: 'Viserion', title: 'Cream & Gold', age: 'Egg (Petrified)', power: 0, bonded: false, status: 'Unhatched', flameColor: '#fbbf24' }
+      ],
+      ironBankLoan: 0,
+
+      // Camera & Particles
+      camera: { x: 0, y: 0, zoom: 1, dragging: false, dragMoved: false, lastX: 0, lastY: 0 },
+      keysDown: {},
+      clouds: [],
+      ships: [],
+      particles: [],
+      eventCooldown: 0
+    };
+
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    // -------------------------------------------------------------------------
+    // 5. CUSTOMIZER LOGIC (PORTRAIT, SIGIL, POINT-BUY, TRAITS & LAUNCH)
+    // -------------------------------------------------------------------------
+    function setCustomizerScenario(key) {
+      sfx.playClick();
+      state.scenarioKey = key;
+      const wCard = document.getElementById('presetWesterosCard');
+      const eCard = document.getElementById('presetEuropeCard');
+
+      if (key === 'westeros') {
+        wCard.className = 'cursor-pointer rounded-xl p-3.5 border-2 border-red-500 bg-gradient-to-r from-red-950/50 to-stone-900/90 transition';
+        eCard.className = 'cursor-pointer rounded-xl p-3.5 border border-stone-700 bg-gradient-to-r from-amber-950/30 to-stone-900/90 transition';
+        document.getElementById('custRulerName').value = 'Aegon VI Targaryen';
+        document.getElementById('custHouseName').value = 'House Targaryen';
+        document.getElementById('custMotto').value = 'Fire and Blood';
+        document.getElementById('custEmblem').value = 'dragon';
+        document.getElementById('custColor1').value = '#8b1e24';
+        document.getElementById('custColor2').value = '#f59e0b';
+        document.getElementById('custHairColor').value = '#f1f5f9';
+      } else {
+        eCard.className = 'cursor-pointer rounded-xl p-3.5 border-2 border-amber-500 bg-gradient-to-r from-amber-950/40 to-stone-900/90 transition';
+        wCard.className = 'cursor-pointer rounded-xl p-3.5 border border-stone-700 bg-gradient-to-r from-red-950/30 to-stone-900/90 transition';
+        document.getElementById('custRulerName').value = 'King William the Conqueror';
+        document.getElementById('custHouseName').value = 'House Normandy';
+        document.getElementById('custMotto').value = 'Dieu et Mon Droit';
+        document.getElementById('custEmblem').value = 'lion';
+        document.getElementById('custColor1').value = '#991b1b';
+        document.getElementById('custColor2').value = '#facc15';
+        document.getElementById('custHairColor').value = '#292524';
+      }
+
+      // Populate Capital Select
+      const capSelect = document.getElementById('custCapitalSelect');
+      const scen = WORLD_DATA[key];
+      capSelect.innerHTML = scen.provinces.map(p => `<option value="${p.id}">${p.name} (${scen.factions[p.owner].name})</option>`).join('');
+      capSelect.value = key === 'westeros' ? 'dragonstone' : 'london';
+
+      refreshCustomizerPreview();
+    }
+
+    function refreshCustomizerPreview() {
+      const appearance = {
+        hairStyle: document.getElementById('custHairStyle').value,
+        hairColor: document.getElementById('custHairColor').value,
+        beard: document.getElementById('custBeard').value,
+        attire: document.getElementById('custAttire').value
+      };
+      document.getElementById('customPortraitPreview').innerHTML = buildPortraitSVG(appearance, 'smirk', 132);
+
+      const c1 = document.getElementById('custColor1').value;
+      const c2 = document.getElementById('custColor2').value;
+      const emblem = document.getElementById('custEmblem').value;
+      const pattern = document.getElementById('custPattern').value;
+      document.getElementById('customSigilPreview').innerHTML = buildCoatOfArmsSVG(c1, c2, emblem, pattern, 58);
+
+      renderCustomizerStatsAndTraits();
+    }
+
+    function renderCustomizerStatsAndTraits() {
+      const statsList = document.getElementById('custStatsList');
+      const statKeys = [
+        ['diplomacy', 'Diplomacy', 'text-sky-300'],
+        ['martial', 'Martial', 'text-red-400'],
+        ['stewardship', 'Stewardship', 'text-emerald-300'],
+        ['intrigue', 'Intrigue', 'text-purple-300'],
+        ['learning', 'Learning', 'text-amber-300']
+      ];
+
+      document.getElementById('custPointsLeft').textContent = state.customDraft.pointsLeft;
+      statsList.innerHTML = statKeys.map(([k, label, col]) => {
+        const val = state.customDraft.stats[k];
+        return `
+          <div class="flex items-center justify-between bg-stone-900/80 px-2.5 py-1 rounded-lg border border-stone-800">
+            <span class="${col} font-semibold">${label}</span>
+            <div class="flex items-center gap-2">
+              <button onclick="adjustCustomStat('${k}', -1)" class="w-5 h-5 rounded bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold">-</button>
+              <span class="w-5 text-center font-bold text-amber-100">${val}</span>
+              <button onclick="adjustCustomStat('${k}', 1)" class="w-5 h-5 rounded bg-stone-800 hover:bg-stone-700 text-amber-300 font-bold">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('custTraitCount').textContent = `${state.customDraft.traits.length}/3`;
+      const traitsGrid = document.getElementById('custTraitsGrid');
+      traitsGrid.innerHTML = PERSONALITY_TRAITS.map(t => {
+        const active = state.customDraft.traits.includes(t.id);
+        return `
+          <button onclick="toggleCustomTrait('${t.id}')" title="${t.desc}" class="px-2 py-1 rounded-lg text-[11px] border transition ${active ? 'bg-amber-900/70 border-amber-400 text-amber-100 font-semibold' : 'bg-stone-900 border-stone-700 text-stone-400 hover:border-stone-500'}">
+            ${t.id}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function adjustCustomStat(key, delta) {
+      const cur = state.customDraft.stats[key];
+      if (delta > 0 && state.customDraft.pointsLeft <= 0) return;
+      if (delta < 0 && cur <= 5) return;
+      sfx.playClick();
+      state.customDraft.stats[key] = cur + delta;
+      state.customDraft.pointsLeft -= delta;
+      renderCustomizerStatsAndTraits();
+    }
+
+    function toggleCustomTrait(traitId) {
+      sfx.playClick();
+      const idx = state.customDraft.traits.indexOf(traitId);
+      if (idx >= 0) {
+        state.customDraft.traits.splice(idx, 1);
+      } else if (state.customDraft.traits.length < 3) {
+        state.customDraft.traits.push(traitId);
+      } else {
+        showToast('Maximum 3 Personality Traits allowed', 'crimson');
+      }
+      renderCustomizerStatsAndTraits();
+    }
+
+    function reopenCustomizer() {
+      sfx.playClick();
+      state.speed = 0;
+      updateSpeedButtons();
+      document.getElementById('customizerModal').classList.remove('hidden');
+    }
+
+    function launchCustomDynasty() {
+      const scen = WORLD_DATA[state.scenarioKey];
+      const capId = document.getElementById('custCapitalSelect').value;
+      const capTemplate = scen.provinces.find(p => p.id === capId) || scen.provinces[0];
+
+      state.playerFaction = capTemplate.owner;
+      state.provinces = JSON.parse(JSON.stringify(scen.provinces));
+      state.factions = JSON.parse(JSON.stringify(scen.factions));
+      state.seaLanes = JSON.parse(JSON.stringify(scen.seaLanes));
+      state.blockadedProvinces = new Set();
+
+      const c1 = document.getElementById('custColor1').value;
+      const c2 = document.getElementById('custColor2').value;
+      const rulerName = document.getElementById('custRulerName').value.trim() || 'Sovereign Aegon';
+      const houseName = document.getElementById('custHouseName').value.trim() || 'House Targaryen';
+      const motto = document.getElementById('custMotto').value.trim() || 'Fire and Blood';
+
+      // Apply custom house color & name to player's faction
+      state.factions[state.playerFaction].name = houseName;
+      state.factions[state.playerFaction].ruler = rulerName;
+      state.factions[state.playerFaction].color = c1;
+
+      // Apply Trait Stat Bonuses
+      const finalStats = { ...state.customDraft.stats };
+      if (state.customDraft.traits.includes('Ambitious')) { finalStats.martial += 2; finalStats.intrigue += 2; }
+      if (state.customDraft.traits.includes('Deceitful')) { finalStats.intrigue += 3; }
+      if (state.customDraft.traits.includes('Just')) { finalStats.diplomacy += 2; finalStats.stewardship += 2; }
+      if (state.customDraft.traits.includes('Wrathful')) { finalStats.martial += 3; }
+      if (state.customDraft.traits.includes('Compassionate')) { finalStats.diplomacy += 3; }
+      if (state.customDraft.traits.includes('Greedy')) { finalStats.stewardship += 3; }
+      if (state.customDraft.traits.includes('Dragonrider')) { finalStats.martial += 3; }
+
+      state.ruler = {
+        name: rulerName,
+        house: houseName,
+        motto: motto,
+        age: 24,
+        capitalId: capId,
+        primaryColor: c1,
+        secondaryColor: c2,
+        emblem: document.getElementById('custEmblem').value,
+        pattern: document.getElementById('custPattern').value,
+        appearance: {
+          hairStyle: document.getElementById('custHairStyle').value,
+          hairColor: document.getElementById('custHairColor').value,
+          beard: document.getElementById('custBeard').value,
+          attire: document.getElementById('custAttire').value
+        },
+        stats: finalStats,
+        traits: [...state.customDraft.traits],
+        gold: 420,
+        prestige: 480,
+        piety: 240,
+        renown: 320,
+        dread: state.customDraft.traits.includes('Wrathful') ? 45 : 20,
+        stress: 10
+      };
+
+      state.heir = {
+        name: state.scenarioKey === 'westeros' ? 'Prince Rhaegar II' : 'Prince Henry',
+        age: 6,
+        focus: 'Intrigue & Statecraft',
+        educationLevel: 1
+      };
+
+      state.day = 1;
+      state.month = 11;
+      state.year = scen.startYear;
+      state.speed = 1;
+      state.generation = 1;
+      state.ironBankLoan = 0;
+
+      // Setup Initial Schemes
+      const rivalFactionKey = Object.keys(state.factions).find(k => k !== state.playerFaction) || 'lannister';
+      state.schemes = [
+        {
+          id: 'scheme_1',
+          type: 'Fabricate Hook',
+          category: 'Hostile',
+          targetFaction: rivalFactionKey,
+          targetName: state.factions[rivalFactionKey].ruler,
+          progress: 45,
+          power: 58,
+          secrecy: 82,
+          agents: ['Cupbearer Varys-Agent (+18%)']
+        }
+      ];
+
+      // Setup Multi-Chapter Story Arcs
+      initStoryArcs();
+
+      // Setup Small Council
+      initCouncil();
+
+      // Spawn Armies & Map Council Figures
+      state.armies = [
+        {
+          id: 'army_player_main',
+          name: `${houseName} Royal Host`,
+          faction: state.playerFaction,
+          provinceId: capId,
+          x: capTemplate.x,
+          y: capTemplate.y,
+          targetProvinceId: null,
+          troops: 2800,
+          maxTroops: 2800,
+          morale: 100,
+          hasDragon: state.scenarioKey === 'westeros' && state.customDraft.traits.includes('Dragonrider'),
+          inBattle: false
+        }
+      ];
+
+      // Spawn AI Rival Armies
+      const rivalProvs = state.provinces.filter(p => p.owner !== state.playerFaction);
+      [rivalProvs[1], rivalProvs[Math.floor(rivalProvs.length * 0.65)]].forEach((rp, idx) => {
+        if (!rp) return;
+        state.armies.push({
+          id: `army_ai_${idx}`,
+          name: `${state.factions[rp.owner].name} Host`,
+          faction: rp.owner,
+          provinceId: rp.id,
+          x: rp.x,
+          y: rp.y,
+          targetProvinceId: null,
+          troops: 2300,
+          maxTroops: 2300,
+          morale: 100,
+          hasDragon: false,
+          inBattle: false
+        });
+      });
+
+      // Spawn Animated Spymaster / Envoy Figure on Map
+      const spyTarget = rivalProvs[0] || capTemplate;
+      state.councilorsOnMap = [
+        {
+          id: 'map_spymaster',
+          role: 'Spymaster',
+          name: state.council[3].name,
+          x: spyTarget.x + 0.025,
+          y: spyTarget.y - 0.02,
+          targetX: spyTarget.x + 0.025,
+          targetY: spyTarget.y - 0.02
+        }
+      ];
+
+      // Show/Hide Dragonpit Button
+      if (state.scenarioKey === 'westeros') {
+        document.getElementById('dragonDockBtn').classList.remove('hidden');
+      } else {
+        document.getElementById('dragonDockBtn').classList.add('hidden');
+      }
+
+      initMapAmbience();
+      sfx.setMood(document.getElementById('musicMoodSelect').value);
+      sfx.playDragonRoar();
+
+      document.getElementById('customizerModal').classList.add('hidden');
+      updateHUD();
+      updateSpeedButtons();
+      inspectProvince(capId);
+      logChronicle(`"${motto}" — ${rulerName} of ${houseName} ascends the seat of ${capTemplate.name}!`);
+    }
+
+    function initCouncil() {
+      if (state.scenarioKey === 'westeros') {
+        state.council = [
+          { role: 'Hand of the King', icon: 'fa-hand-sparkles', name: 'Lord Tyrion Lannister', skill: 18, agenda: 'Loyalist', opinion: 65 },
+          { role: 'Master of Coin', icon: 'fa-coins', name: 'Lady Olenna Tyrell', skill: 17, agenda: 'Liberty Faction', opinion: 25 },
+          { role: 'Lord Commander', icon: 'fa-shield-halved', name: 'Ser Barristan Selmy', skill: 19, agenda: 'Loyalist', opinion: 90 },
+          { role: 'Master of Whisperers', icon: 'fa-user-secret', name: 'Lord Varys', skill: 20, agenda: 'Shadow Financier', opinion: 40 },
+          { role: 'Grand Maester', icon: 'fa-book-bible', name: 'Maester Aemon', skill: 18, agenda: 'Devoted Scholar', opinion: 95 }
+        ];
+      } else {
+        state.council = [
+          { role: 'Chancellor', icon: 'fa-scroll', name: 'Bishop Odo of Bayeux', skill: 15, agenda: 'Claimant Faction', opinion: 30 },
+          { role: 'Steward', icon: 'fa-coins', name: 'Lanfranc of Canterbury', skill: 17, agenda: 'Loyalist', opinion: 80 },
+          { role: 'Marshal', icon: 'fa-shield-halved', name: 'William FitzOsbern', skill: 19, agenda: 'Loyalist', opinion: 85 },
+          { role: 'Spymaster', icon: 'fa-user-secret', name: 'Count Eustace', skill: 16, agenda: 'Shadow Financier', opinion: 15 },
+          { role: 'Court Chaplain', icon: 'fa-book-bible', name: 'Archbishop Anselm', skill: 18, agenda: 'Devoted Scholar', opinion: 90 }
+        ];
+      }
+    }
+
+    function initStoryArcs() {
+      const isWesteros = state.scenarioKey === 'westeros';
+      state.storyArcs = [
+        {
+          id: 'arc_conspiracy',
+          title: isWesteros ? 'The Whispering Conspiracy' : 'The Crown & The Papacy',
+          chapter: 1,
+          maxChapters: 3,
+          progress: 35,
+          status: 'Active',
+          summary: isWesteros
+            ? 'Intercepted ravens reveal secret alliances forming between rival Great Houses to dispute your bloodline claim.'
+            : 'Rival monarchs and cardinal legates maneuver to challenge your royal investiture rights.',
+          nextActionLabel: 'Investigate & Counter-Plot (60g)',
+          cost: 60
+        },
+        {
+          id: 'arc_apocalypse',
+          title: isWesteros ? 'The Long Night & The Wall' : 'The Great Pestilence',
+          chapter: 1,
+          maxChapters: 3,
+          progress: 20,
+          status: 'Escalating',
+          summary: isWesteros
+            ? 'Rangers report dead walkers stirring beyond Castle Black. Mine dragonglass at Dragonstone and reinforce the North.'
+            : 'Merchant galleys bring rumors of a creeping plague across Mediterranean ports. Fund apothecaries and quarantine decrees.',
+          nextActionLabel: isWesteros ? 'Mine Dragonglass & Send Men (85g)' : 'Fund Royal Apothecaries (85g)',
+          cost: 85
+        },
+        {
+          id: 'arc_bloodfeud',
+          title: 'Generational Blood Feud',
+          chapter: 1,
+          maxChapters: 3,
+          progress: 50,
+          status: 'Active',
+          summary: 'A rival house has sworn a blood oath against your dynasty. Endure ambushes, challenge their champion, or orchestrate a Red Wedding.',
+          nextActionLabel: 'Launch Retaliatory Ambush (70g)',
+          cost: 70
+        }
+      ];
+    }
+
+    function initMapAmbience() {
+      state.clouds = [];
+      for (let i = 0; i < 14; i++) {
+        state.clouds.push({
+          x: Math.random(),
+          y: Math.random(),
+          r: 45 + Math.random() * 65,
+          speed: 0.003 + Math.random() * 0.005,
+          alpha: 0.07 + Math.random() * 0.09
+        });
+      }
+      state.ships = state.seaLanes.map((lane, i) => ({
+        id: `ship_${i}`,
+        fromId: lane[0],
+        toId: lane[1],
+        progress: Math.random(),
+        dir: 1,
+        speed: 0.045 + Math.random() * 0.02
+      }));
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. SAVE / LOAD DYNASTY (LOCALSTORAGE)
+    // -------------------------------------------------------------------------
+    function saveCampaign() {
+      try {
+        const payload = {
+          scenarioKey: state.scenarioKey,
+          playerFaction: state.playerFaction,
+          ruler: state.ruler,
+          heir: state.heir,
+          generation: state.generation,
+          provinces: state.provinces,
+          factions: state.factions,
+          seaLanes: state.seaLanes,
+          blockadedProvinces: Array.from(state.blockadedProvinces),
+          armies: state.armies,
+          councilorsOnMap: state.councilorsOnMap,
+          day: state.day, month: state.month, year: state.year,
+          schemes: state.schemes,
+          hooks: state.hooks,
+          storyArcs: state.storyArcs,
+          council: state.council,
+          legacies: state.legacies,
+          artifacts: state.artifacts,
+          dragons: state.dragons,
+          ironBankLoan: state.ironBankLoan
+        };
+        localStorage.setItem('sovereign_shadow_grand_save', JSON.stringify(payload));
+        sfx.playCoins();
+        showToast('Dynasty Saved to Chronicle!');
+      } catch (e) {
+        showToast('Unable to save in this browser context', 'crimson');
+      }
+    }
+
+    function loadSavedCampaign() {
+      try {
+        const raw = localStorage.getItem('sovereign_shadow_grand_save');
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        Object.assign(state, data);
+        state.blockadedProvinces = new Set(data.blockadedProvinces || []);
+        state.speed = 1;
+        initMapAmbience();
+        sfx.setMood(document.getElementById('musicMoodSelect').value);
+        document.getElementById('customizerModal').classList.add('hidden');
+        if (state.scenarioKey === 'westeros') document.getElementById('dragonDockBtn').classList.remove('hidden');
+        else document.getElementById('dragonDockBtn').classList.add('hidden');
+        updateHUD();
+        updateSpeedButtons();
+        showToast(`Loaded ${state.ruler.house} (Year ${state.year})`);
+      } catch (e) {
+        showToast('Save file corrupted', 'crimson');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. HUD, SEASONS, INCOME & MUSIC CONTROLS
+    // -------------------------------------------------------------------------
+    function getCurrentSeason() {
+      if (state.month === 12 || state.month <= 2) return { name: 'Winter', icon: 'fa-snowflake', color: 'text-sky-300' };
+      if (state.month >= 3 && state.month <= 5) return { name: 'Spring', icon: 'fa-seedling', color: 'text-emerald-300' };
+      if (state.month >= 6 && state.month <= 8) return { name: 'Summer', icon: 'fa-sun', color: 'text-amber-300' };
+      return { name: 'Autumn', icon: 'fa-leaf', color: 'text-orange-300' };
+    }
+
+    function calculateMonthlyIncome() {
+      if (!state.ruler) return 0;
+      let tax = 0;
+      const greedyMult = state.ruler.traits.includes('Greedy') ? 1.15 : 1.0;
+      const lawMult = 1 + state.legacies.law.level * 0.15;
+
+      state.provinces.forEach(p => {
+        if (p.owner === state.playerFaction) {
+          let val = p.goldYield * (1 + state.ruler.stats.stewardship * 0.025) * greedyMult * lawMult;
+          if (state.blockadedProvinces.has(p.id)) val *= 0.45;
+          tax += val;
+        }
+      });
+
+      const trade = state.ships.length * 3;
+      const upkeep = state.armies
+        .filter(a => a.faction === state.playerFaction)
+        .reduce((s, a) => s + a.troops / 360, 0);
+      const bankInterest = state.ironBankLoan > 0 ? Math.ceil(state.ironBankLoan * 0.05) : 0;
+
+      return Math.round(tax + trade - upkeep - bankInterest);
+    }
+
+    function updateHUD() {
+      if (!state.ruler) return;
+      const mood = state.ruler.stress >= 70 ? 'stressed' : state.schemes.length > 0 ? 'smirk' : 'neutral';
+      document.getElementById('hudPortraitBox').innerHTML = buildPortraitSVG(state.ruler.appearance, mood, 44);
+      document.getElementById('hudSigilBox').innerHTML = buildCoatOfArmsSVG(
+        state.ruler.primaryColor, state.ruler.secondaryColor, state.ruler.emblem, state.ruler.pattern, 30
+      );
+
+      document.getElementById('hudRulerName').textContent = state.ruler.name;
+      document.getElementById('hudAgeBadge').textContent = `Age ${Math.floor(state.ruler.age)}`;
+      document.getElementById('hudHouseName').textContent = state.ruler.house;
+
+      const season = getCurrentSeason();
+      const sEl = document.getElementById('hudSeasonText');
+      sEl.className = season.color;
+      sEl.innerHTML = `<i class="fa-solid ${season.icon}"></i> ${season.name}`;
+
+      document.getElementById('resGold').textContent = Math.floor(state.ruler.gold);
+      const delta = calculateMonthlyIncome();
+      const dEl = document.getElementById('resGoldDelta');
+      dEl.textContent = (delta >= 0 ? '+' : '') + delta;
+      dEl.className = delta >= 0 ? 'text-[10px] text-emerald-400' : 'text-[10px] text-red-400';
+
+      document.getElementById('resPrestige').textContent = Math.floor(state.ruler.prestige);
+      document.getElementById('resPiety').textContent = Math.floor(state.ruler.piety);
+      document.getElementById('resRenown').textContent = Math.floor(state.ruler.renown);
+      document.getElementById('resDread').textContent = Math.floor(state.ruler.dread);
+      document.getElementById('resStress').textContent = Math.floor(state.ruler.stress);
+      document.getElementById('resSchemesCount').textContent = `${state.schemes.length}/2`;
+
+      document.getElementById('hudDate').textContent = `${state.day} ${MONTHS[state.month - 1]} ${state.year}${state.scenarioKey === 'westeros' ? ' AC' : ' AD'}`;
+
+      // Stress & Winter Vignettes
+      const sVig = document.getElementById('stressVignette');
+      if (state.ruler.stress >= 70) {
+        sVig.style.opacity = Math.min(0.95, (state.ruler.stress - 65) / 35);
+        sVig.classList.add('stress-critical');
+      } else {
+        sVig.style.opacity = 0;
+        sVig.classList.remove('stress-critical');
+      }
+
+      document.getElementById('winterVignette').style.opacity = season.name === 'Winter' ? 0.85 : 0;
+
+      // Update Selected Army Bar
+      const army = state.armies.find(a => a.id === state.selectedArmyId);
+      const bar = document.getElementById('selectedArmyBar');
+      if (!army) {
+        bar.classList.add('hidden');
+      } else {
+        bar.classList.remove('hidden');
+        document.getElementById('selArmyName').textContent = army.name + (army.hasDragon ? ' [Dragonrider]' : '');
+        document.getElementById('selArmyStats').textContent = `${Math.floor(army.troops).toLocaleString()} Men • Morale ${Math.floor(army.morale)}%`;
+        const dBtn = document.getElementById('dracarysBtn');
+        const dragon = state.dragons.find(d => d.bonded && d.power > 0);
+        if (state.scenarioKey === 'westeros' && dragon) {
+          dBtn.classList.remove('hidden');
+          dBtn.innerHTML = army.hasDragon
+            ? `<i class="fa-solid fa-fire"></i> ${dragon.name} Active`
+            : `<i class="fa-solid fa-dragon"></i> Summon ${dragon.name}`;
+        } else {
+          dBtn.classList.add('hidden');
+        }
+      }
+    }
+
+    function setGameSpeed(spd) {
+      sfx.playClick();
+      state.speed = spd;
+      updateSpeedButtons();
+    }
+
+    function updateSpeedButtons() {
+      const labels = ['Paused', 'Normal (1x)', 'Fast (2x)', 'Swift (3x)'];
+      document.getElementById('hudSpeedLabel').textContent = labels[state.speed];
+      for (let i = 0; i <= 3; i++) {
+        const b = document.getElementById(`speedBtn${i}`);
+        b.className = i === state.speed
+          ? 'w-7 h-7 rounded flex items-center justify-center text-xs bg-amber-800/80 text-amber-100 border border-amber-500/50'
+          : 'w-7 h-7 rounded flex items-center justify-center text-xs text-stone-300 hover:bg-stone-800';
+      }
+    }
+
+    function changeMusicMood(mood) {
+      sfx.setMood(mood);
+      showToast(`Soundtrack: ${mood.toUpperCase()}`);
+    }
+
+    function cycleMusicMood() {
+      const order = ['got', 'court', 'tavern', 'mute'];
+      const names = { got: 'Cello & War Drums', court: 'Courtly Lute & Harp', tavern: 'Tavern Feast', mute: 'Muted' };
+      const next = order[(order.indexOf(sfx.mood) + 1) % order.length];
+      sfx.setMood(next);
+      document.getElementById('musicMoodSelect').value = next;
+      showToast(`Music: ${names[next]}`);
+    }
+
+    function setMapMode(mode) {
+      sfx.playClick();
+      state.mapMode = mode;
+      ['realms', 'intrigue', 'wealth'].forEach(m => {
+        const btn = document.getElementById(`mapMode${m.charAt(0).toUpperCase() + m.slice(1)}`);
+        btn.className = m === mode
+          ? 'px-2.5 py-1 rounded-lg bg-amber-800/80 text-amber-100 font-semibold'
+          : 'px-2.5 py-1 rounded-lg text-stone-300 hover:bg-stone-800';
+      });
+    }
+
+    function logChronicle(msg) {
+      document.getElementById('chronicleFeed').innerHTML = msg;
+    }
+
+    function openModal(title, iconClass, htmlContent) {
+      sfx.playClick();
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalIcon').className = `fa-solid ${iconClass} text-amber-400`;
+      document.getElementById('modalBody').innerHTML = htmlContent;
+      document.getElementById('universalModal').classList.remove('hidden');
+    }
+
+    function closeUniversalModal() {
+      sfx.playClick();
+      document.getElementById('universalModal').classList.add('hidden');
+    }
+
+    function showToast(msg, type = 'gold') {
+      const container = document.getElementById('toastContainer');
+      const div = document.createElement('div');
+      const cls = type === 'crimson' ? 'border-red-500 bg-red-950/95 text-red-100' : 'border-amber-500 bg-stone-900/95 text-amber-100';
+      div.className = `px-4 py-2 rounded-xl border ${cls} shadow-2xl text-xs font-semibold flex items-center gap-2 transition-all duration-300`;
+      div.innerHTML = `<i class="fa-solid ${type === 'crimson' ? 'fa-fire' : 'fa-crown'} text-amber-400"></i> <span>${msg}</span>`;
+      container.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transform = 'translateY(-8px)';
+        setTimeout(() => div.remove(), 300);
+      }, 2800);
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. PROVINCE INSPECTOR, WARFARE & SCHEMES LAUNCHER
+    // -------------------------------------------------------------------------
+    function inspectProvince(provinceId) {
+      state.selectedProvinceId = provinceId;
+      const prov = state.provinces.find(p => p.id === provinceId);
+      if (!prov) return;
+
+      const isPlayer = prov.owner === state.playerFaction;
+      const fac = state.factions[prov.owner];
+      const armiesHere = state.armies.filter(a => a.provinceId === prov.id);
+      const isBlockaded = state.blockadedProvinces.has(prov.id);
+
+      document.getElementById('inspectorPanel').classList.remove('translate-x-[115%]');
+      document.getElementById('inspectorContent').innerHTML = `
+        <div class="rounded-xl p-3 bg-black/55 border border-stone-700/80">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] uppercase tracking-widest px-2 py-0.5 rounded font-bold" style="background:${fac.color}55; color:#fff; border:1px solid ${fac.color}">
+              ${fac.name}
+            </span>
+            <span class="text-xs text-stone-400 capitalize"><i class="fa-solid fa-mountain-sun mr-1"></i>${prov.terrain}</span>
+          </div>
+          <h3 class="font-cinzel font-bold text-lg text-amber-100 mt-1.5">${prov.name}</h3>
+          <div class="text-xs text-stone-300 mt-0.5">Ruler: <strong>${fac.ruler}</strong> &bull; Opinion: <span class="${fac.opinion >= 0 ? 'text-emerald-400' : 'text-red-400'}">${fac.opinion}</span></div>
+          <div class="mt-2 p-2 rounded-lg bg-purple-950/30 border border-purple-700/40 text-[11px] text-purple-200">
+            <i class="fa-solid fa-eye text-purple-400 mr-1"></i><strong>Whispered Secret:</strong> ${prov.secret}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="stat-pill p-2 rounded-xl">
+            <div class="text-[10px] text-stone-400 uppercase">Tax</div>
+            <div class="font-bold text-sm text-amber-300">+${prov.goldYield}g</div>
+          </div>
+          <div class="stat-pill p-2 rounded-xl">
+            <div class="text-[10px] text-stone-400 uppercase">Levies</div>
+            <div class="font-bold text-sm text-orange-300">${prov.levies.toLocaleString()}</div>
+          </div>
+          <div class="stat-pill p-2 rounded-xl">
+            <div class="text-[10px] text-stone-400 uppercase">Fort</div>
+            <div class="font-bold text-sm text-sky-300">Lv.${prov.fort}</div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-cinzel uppercase tracking-wider text-amber-400">Actions &amp; Intrigue</div>
+          ${isPlayer ? `
+            <button onclick="raiseLevyInProvince('${prov.id}')" class="ck-btn w-full py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-between">
+              <span><i class="fa-solid fa-person-military-rifle text-amber-400 mr-2"></i>Raise Levy Host</span>
+              <span class="text-amber-300">60g</span>
+            </button>
+            <button onclick="developProvince('${prov.id}')" class="ck-btn w-full py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-between">
+              <span><i class="fa-solid fa-hammer text-emerald-400 mr-2"></i>Expand Holdfast &amp; Guilds</span>
+              <span class="text-amber-300">90g</span>
+            </button>
+          ` : `
+            <button onclick="marchSelectedArmyTo('${prov.id}')" class="ck-btn-crimson w-full py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-between">
+              <span><i class="fa-solid fa-swords mr-2"></i>March Army / Conquer</span>
+              <span>War</span>
+            </button>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button onclick="startScheme('${prov.owner}', 'Murder')" class="ck-btn py-2 px-2.5 rounded-xl text-xs font-semibold text-left">
+                <i class="fa-solid fa-skull-crossbones text-red-400 mr-1"></i>Plot Murder
+              </button>
+              <button onclick="startScheme('${prov.owner}', 'Abduct')" class="ck-btn py-2 px-2.5 rounded-xl text-xs font-semibold text-left">
+                <i class="fa-solid fa-handcuffs text-purple-400 mr-1"></i>Plot Abduction
+              </button>
+              <button onclick="startScheme('${prov.owner}', 'Sway')" class="ck-btn py-2 px-2.5 rounded-xl text-xs font-semibold text-left">
+                <i class="fa-solid fa-heart text-emerald-400 mr-1"></i>Sway / Befriend
+              </button>
+              <button onclick="startScheme('${prov.owner}', 'Steal Artifact')" class="ck-btn py-2 px-2.5 rounded-xl text-xs font-semibold text-left">
+                <i class="fa-solid fa-gem text-amber-400 mr-1"></i>Steal Relic
+              </button>
+            </div>
+            ${prov.coastal ? `
+              <button onclick="toggleNavalBlockade('${prov.id}')" class="ck-btn w-full py-1.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-between">
+                <span><i class="fa-solid fa-ship text-teal-400 mr-2"></i>${isBlockaded ? 'Lift Naval Blockade' : 'Blockade Port'}</span>
+                <span class="text-amber-300">45g</span>
+              </button>
+            ` : ''}
+          `}
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-cinzel uppercase tracking-wider text-amber-400">Armies Here (${armiesHere.length})</div>
+          ${armiesHere.length === 0 ? `<div class="text-xs text-stone-500 italic">No armies stationed here.</div>` : armiesHere.map(a => `
+            <div onclick="selectArmy('${a.id}')" class="cursor-pointer p-2 rounded-xl border ${state.selectedArmyId === a.id ? 'border-amber-400 bg-amber-950/35' : 'border-stone-700 bg-black/40'} flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-amber-100">${a.name} ${a.hasDragon ? '<i class="fa-solid fa-dragon text-red-400"></i>' : ''}</div>
+                <div class="text-[11px] text-stone-400">${Math.floor(a.troops).toLocaleString()} Men &bull; Morale ${Math.floor(a.morale)}%</div>
+              </div>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-stone-800 text-amber-300">Select</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function closeInspector() {
+      sfx.playClick();
+      document.getElementById('inspectorPanel').classList.add('translate-x-[115%]');
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. MULTI-LAYERED PLOTS & SCHEMES ENGINE
+    // -------------------------------------------------------------------------
+    function startScheme(targetFactionKey, schemeType) {
+      if (state.schemes.length >= 2) {
+        showToast('Maximum 2 concurrent schemes! Finish or abandon one first.', 'crimson');
+        return;
+      }
+      const fac = state.factions[targetFactionKey];
+      if (!fac) return;
+
+      // Move Spymaster figure on map to target province
+      const targetProv = state.provinces.find(p => p.owner === targetFactionKey);
+      if (targetProv && state.councilorsOnMap[0]) {
+        state.councilorsOnMap[0].targetX = targetProv.x + 0.025;
+        state.councilorsOnMap[0].targetY = targetProv.y - 0.02;
+      }
+
+      const isHostile = ['Murder', 'Abduct', 'Fabricate Hook', 'Steal Artifact'].includes(schemeType);
+      const basePower = 35 + state.ruler.stats.intrigue * 2 + (state.ruler.traits.includes('Ambitious') ? 15 : 0) + state.legacies.shadow.level * 12;
+      const baseSecrecy = 65 + (state.ruler.traits.includes('Deceitful') ? 20 : 0) + state.legacies.shadow.level * 10;
+
+      sfx.playRavenCaw();
+      state.schemes.push({
+        id: 'sch_' + Date.now(),
+        type: schemeType,
+        category: isHostile ? 'Hostile' : 'Personal',
+        targetFaction: targetFactionKey,
+        targetName: fac.ruler,
+        progress: 10,
+        power: Math.min(95, basePower),
+        secrecy: Math.min(95, baseSecrecy),
+        agents: []
+      });
+
+      updateHUD();
+      showToast(`Started ${schemeType} plot against ${fac.ruler}!`);
+      logChronicle(`Your Spymaster dispatched ravens to weave a ${schemeType} plot against ${fac.ruler}.`);
+    }
+
+    function openIntrigueModal() {
+      const html = `
+        <div class="flex items-center justify-between">
+          <p class="text-xs text-stone-300">Recruit agents inside rival courts to boost Plot Power &amp; Secrecy. When a plot reaches 100%, execute the climactic strike!</p>
+          <span class="text-xs font-bold px-2.5 py-1 rounded bg-purple-950 text-purple-200 border border-purple-600/40">Active: ${state.schemes.length}/2</span>
+        </div>
+
+        <div class="space-y-3">
+          ${state.schemes.length === 0 ? `<div class="p-4 rounded-xl bg-black/40 border border-stone-800 text-xs text-stone-400 text-center">No active schemes. Click any rival province on the map to launch a Murder, Abduction, or Sway scheme.</div>` : state.schemes.map((s, idx) => `
+            <div class="p-4 rounded-xl bg-black/50 border ${s.progress >= 100 ? 'border-amber-400' : 'border-purple-800/60'} space-y-2.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10px] uppercase px-2 py-0.5 rounded font-bold ${s.category === 'Hostile' ? 'bg-red-950 text-red-300' : 'bg-emerald-950 text-emerald-300'}">${s.category} Scheme</span>
+                  <h4 class="font-cinzel font-bold text-base text-amber-100 mt-1">${s.type}: ${s.targetName}</h4>
+                </div>
+                <div class="flex items-center gap-3 text-xs">
+                  <span class="text-emerald-300">Success: <strong>${s.power}%</strong></span>
+                  <span class="text-purple-300">Secrecy: <strong>${s.secrecy}%</strong></span>
+                </div>
+              </div>
+
+              <!-- Progress Bar -->
+              <div>
+                <div class="flex justify-between text-[11px] text-stone-400 mb-1">
+                  <span>Plot Preparation</span>
+                  <span>${Math.min(100, Math.floor(s.progress))}%</span>
+                </div>
+                <div class="w-full h-2.5 bg-stone-900 rounded-full overflow-hidden border border-stone-700">
+                  <div class="h-full bg-gradient-to-r from-purple-600 via-pink-500 to-amber-400" style="width:${Math.min(100, s.progress)}%"></div>
+                </div>
+              </div>
+
+              <div class="text-xs text-stone-300">
+                <strong>Recruited Agents:</strong> ${s.agents.length ? s.agents.join(', ') : 'None yet (Bribe court insiders below)'}
+              </div>
+
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button onclick="recruitPlotAgent(${idx})" class="ck-btn px-3 py-1.5 rounded-lg text-xs font-semibold">
+                  <i class="fa-solid fa-coins text-amber-400 mr-1"></i>Bribe Cupbearer / Agent (55g &rarr; +18% Power)
+                </button>
+                ${s.progress >= 100 ? `
+                  <button onclick="executeScheme(${idx})" class="ck-btn-gold px-4 py-1.5 rounded-lg text-xs font-bold animate-pulse">
+                    <i class="fa-solid fa-dagger mr-1"></i>EXECUTE PLOT NOW!
+                  </button>
+                ` : `
+                  <button onclick="advanceSchemeFast(${idx})" class="ck-btn px-3 py-1.5 rounded-lg text-xs">
+                    <i class="fa-solid fa-bolt text-purple-400 mr-1"></i>Accelerate (+25% Progress, +8 Stress)
+                  </button>
+                `}
+                <button onclick="abandonScheme(${idx})" class="ck-btn px-2.5 py-1.5 rounded-lg text-xs text-stone-400">Abandon</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-black/45 border border-stone-800">
+          <div class="font-cinzel text-xs uppercase text-amber-400 mb-1.5"><i class="fa-solid fa-key mr-1.5"></i>Blackmail Hooks &amp; Leverage</div>
+          <div class="space-y-1 text-xs text-stone-300">
+            ${state.hooks.map(h => `<div>&bull; <strong>${h.target}</strong> — <span class="text-purple-300">${h.strength}</span> (${h.reason})</div>`).join('')}
+          </div>
+        </div>
+      `;
+      openModal('Web of Shadows: Plots & Espionage', 'fa-masks-theater', html);
+    }
+
+    function recruitPlotAgent(idx) {
+      if (state.ruler.gold < 55) {
+        showToast('Requires 55 Gold to bribe an insider', 'crimson');
+        return;
+      }
+      sfx.playCoins();
+      state.ruler.gold -= 55;
+      const s = state.schemes[idx];
+      const names = ['Royal Cupbearer', 'Disgruntled Knight', 'Master of Kennels', 'Chamberlain'];
+      const agent = names[s.agents.length % names.length];
+      s.agents.push(`${agent} (+18%)`);
+      s.power = Math.min(95, s.power + 18);
+      s.secrecy = Math.min(95, s.secrecy + 8);
+      updateHUD();
+      openIntrigueModal();
+      showToast(`${agent} joined your conspiracy!`);
+    }
+
+    function advanceSchemeFast(idx) {
+      sfx.playClick();
+      const s = state.schemes[idx];
+      s.progress = Math.min(100, s.progress + 25);
+      state.ruler.stress += 8;
+      updateHUD();
+      openIntrigueModal();
+    }
+
+    function abandonScheme(idx) {
+      sfx.playClick();
+      state.schemes.splice(idx, 1);
+      updateHUD();
+      openIntrigueModal();
+    }
+
+    function executeScheme(idx) {
+      const s = state.schemes[idx];
+      state.schemes.splice(idx, 1);
+      document.getElementById('schemeReadyDot').classList.add('hidden');
+      const roll = Math.random() * 100;
+      const success = roll <= s.power;
+      const fac = state.factions[s.targetFaction];
+
+      if (s.type === 'Murder') {
+        if (success) {
+          sfx.playSwordClash();
+          state.ruler.dread = Math.min(100, state.ruler.dread + 20);
+          state.ruler.prestige += 120;
+          fac.ruler = 'Young Regent Heir';
+          fac.opinion -= 35;
+          // Seize one border province in succession chaos!
+          const targetProv = state.provinces.find(p => p.owner === s.targetFaction);
+          if (targetProv) targetProv.owner = state.playerFaction;
+          logChronicle(`ASSASSINATION SUCCESS! ${s.targetName} perished from poisoned Arbor wine. ${targetProv ? targetProv.name + ' swore fealty in the chaos!' : ''}`);
+          openModal('The Poisoned Goblet', 'fa-skull-crossbones', `
+            <p class="font-serif text-xl text-amber-50 leading-relaxed font-crimson">
+              At the height of the banquet, ${s.targetName} clutched at their throat as The Strangler took hold. Your recruited cupbearer vanished into the night without a trace.
+            </p>
+            <div class="p-3 rounded-xl bg-emerald-950/50 border border-emerald-600/40 text-xs text-emerald-200">
+              Outcome: Target eliminated! ${targetProv ? `Seized <strong>${targetProv.name}</strong> during the regency crisis!` : ''} +20 Dread, +120 Prestige.
+            </div>
+            <button onclick="closeUniversalModal()" class="ck-btn-gold px-6 py-2 rounded-xl text-xs font-bold">Continue Reign</button>
+          `);
+        } else {
+          sfx.playWarHorn();
+          state.ruler.stress += 18;
+          fac.opinion = -100;
+          showToast('Assassination Foiled! Your name was implicated!', 'crimson');
+          closeUniversalModal();
+        }
+      } else if (s.type === 'Abduct') {
+        if (success) {
+          sfx.playCoins();
+          state.ruler.gold += 220;
+          state.hooks.push({ target: s.targetName, strength: 'Strong Hook', reason: 'Held Captive in Dungeon' });
+          logChronicle(`ABDUCTION SUCCESS! ${s.targetName} was seized in a midnight ambush and ransomed for 220 Gold!`);
+          showToast('Target Abducted! +220 Gold Ransom & Strong Hook');
+        } else {
+          state.ruler.stress += 12;
+          showToast('Abduction ambush escaped!', 'crimson');
+        }
+        closeUniversalModal();
+      } else if (s.type === 'Steal Artifact') {
+        if (success) {
+          sfx.playCoins();
+          state.artifacts.push({
+            id: 'art_' + Date.now(),
+            name: `Ancestral Relic of ${fac.name}`,
+            slot: 'Trophy',
+            equipped: true,
+            bonus: '+3 Prestige/mo, +2 Intrigue'
+          });
+          state.ruler.prestige += 150;
+          showToast(`Stole Ancestral Relic from ${fac.name}!`);
+        } else {
+          showToast('Thieves caught at the vault!', 'crimson');
+        }
+        closeUniversalModal();
+      } else {
+        // Sway / Befriend
+        sfx.playClick();
+        fac.opinion = Math.min(100, fac.opinion + 45);
+        state.ruler.stress = Math.max(0, state.ruler.stress - 15);
+        showToast(`${s.targetName} is now your Sworn Friend (+45 Opinion)!`);
+        closeUniversalModal();
+      }
+      updateHUD();
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. MULTI-CHAPTER STORY ARCS MODAL
+    // -------------------------------------------------------------------------
+    function openStoryArcsModal() {
+      const html = `
+        <p class="text-xs text-stone-300">Long-running narrative arcs evolve across decades of your dynasty. Advance chapters to unlock legendary rewards and avert realm-shattering catastrophes.</p>
+        <div class="space-y-3">
+          ${state.storyArcs.map((arc, idx) => `
+            <div class="p-4 rounded-xl bg-black/50 border border-stone-800 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] uppercase px-2 py-0.5 rounded bg-rose-950 text-rose-200 border border-rose-600/40">Chapter ${arc.chapter} / ${arc.maxChapters}</span>
+                  <h4 class="font-cinzel font-bold text-base text-amber-100 mt-1">${arc.title}</h4>
+                </div>
+                <span class="text-xs font-bold text-amber-300">${arc.status}</span>
+              </div>
+              <p class="font-crimson text-base text-stone-300 leading-snug">${arc.summary}</p>
+              <div class="w-full h-2 bg-stone-900 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-rose-600 to-amber-400" style="width:${arc.progress}%"></div>
+              </div>
+              ${arc.chapter < arc.maxChapters || arc.progress < 100 ? `
+                <button onclick="advanceStoryArc(${idx})" class="ck-btn-gold px-4 py-2 rounded-lg text-xs font-bold">
+                  <i class="fa-solid fa-scroll mr-1.5"></i>${arc.nextActionLabel}
+                </button>
+              ` : `
+                <div class="text-xs font-bold text-emerald-400"><i class="fa-solid fa-check-circle mr-1"></i>Chronicle Completed — Eternal Dynasty Glory!</div>
+              `}
+            </div>
+          `).join('')}
+        </div>
+      `;
+      openModal('Realm Chronicles & Story Arcs', 'fa-book-open', html);
+    }
+
+    function advanceStoryArc(idx) {
+      const arc = state.storyArcs[idx];
+      if (state.ruler.gold < arc.cost) {
+        showToast(`Requires ${arc.cost} Gold!`, 'crimson');
+        return;
+      }
+      sfx.playCoins();
+      state.ruler.gold -= arc.cost;
+      arc.progress += 40;
+      if (arc.progress >= 100) {
+        if (arc.chapter < arc.maxChapters) {
+          arc.chapter += 1;
+          arc.progress = 20;
+          state.ruler.renown += 90;
+          state.ruler.prestige += 120;
+          showToast(`${arc.title}: Advanced to Chapter ${arc.chapter}!`);
+        } else {
+          arc.progress = 100;
+          arc.status = 'Triumph';
+          state.ruler.renown += 250;
+          state.ruler.prestige += 300;
+          showToast(`${arc.title} Completed! +250 Renown`);
+        }
+      } else {
+        showToast(`Story Arc progressed (${arc.progress}%)`);
+      }
+      updateHUD();
+      openStoryArcsModal();
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. DYNASTY, HEIRS, GENERATIONAL SUCCESSION, LEGACIES & ARTIFACTS
+    // -------------------------------------------------------------------------
+    function openDynastyModal() {
+      const r = state.ruler;
+      const html = `
+        <div class="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-xl bg-black/50 border border-amber-700/40">
+          <div class="w-24 h-24 rounded-xl bg-stone-900 border border-amber-500/50 overflow-hidden flex-shrink-0">
+            ${buildPortraitSVG(r.appearance, 'smirk', 96)}
+          </div>
+          <div class="flex-shrink-0">
+            ${buildCoatOfArmsSVG(r.primaryColor, r.secondaryColor, r.emblem, r.pattern, 58)}
+          </div>
+          <div class="flex-1 text-center sm:text-left">
+            <div class="text-xs uppercase tracking-widest text-amber-400">Generation ${state.generation} &bull; "${r.motto}"</div>
+            <h2 class="font-cinzel text-xl sm:text-2xl font-bold text-amber-100">${r.name} (Age ${Math.floor(r.age)})</h2>
+            <div class="flex flex-wrap justify-center sm:justify-start gap-1.5 mt-1.5">
+              ${r.traits.map(t => `<span class="px-2 py-0.5 rounded-full text-xs bg-amber-950 border border-amber-500/40 text-amber-200">${t}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Heir & Generational Succession -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-xl bg-black/45 border border-stone-800 space-y-2">
+            <div class="font-cinzel text-xs uppercase text-amber-400"><i class="fa-solid fa-child-reaching mr-1.5"></i>Primary Heir &amp; Succession</div>
+            <div class="text-xs text-stone-200"><strong>${state.heir.name}</strong> &bull; Age ${Math.floor(state.heir.age)} &bull; Education Lv.${state.heir.educationLevel}</div>
+            <div class="text-xs text-stone-400">Focus: ${state.heir.focus}</div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="educateHeir()" class="ck-btn px-3 py-1.5 rounded-lg text-xs">
+                <i class="fa-solid fa-graduation-cap text-sky-400 mr-1"></i>Tutor Heir (50g)
+              </button>
+              <button onclick="triggerSuccessionAbdicate()" class="ck-btn-crimson px-3 py-1.5 rounded-lg text-xs">
+                <i class="fa-solid fa-crown mr-1"></i>Abdicate &amp; Play as Heir
+              </button>
+            </div>
+          </div>
+
+          <!-- Royal Artifacts -->
+          <div class="p-3.5 rounded-xl bg-black/45 border border-stone-800 space-y-1.5">
+            <div class="font-cinzel text-xs uppercase text-amber-400"><i class="fa-solid fa-gem mr-1.5"></i>Equipped Royal Artifacts</div>
+            ${state.artifacts.map(art => `
+              <div class="text-xs flex items-center justify-between bg-stone-900/80 px-2.5 py-1.5 rounded-lg">
+                <span class="font-semibold text-amber-100">${art.name}</span>
+                <span class="text-[11px] text-emerald-300">${art.bonus}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Dynasty Legacy Perks (Spend Renown) -->
+        <div class="p-3.5 rounded-xl bg-black/45 border border-purple-800/40 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-cinzel text-xs uppercase text-purple-300"><i class="fa-solid fa-sitemap mr-1.5"></i>Dynasty Legacies (Renown: ${Math.floor(r.renown)})</span>
+            <span class="text-[11px] text-stone-400">Persists across all generations</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${Object.entries(state.legacies).map(([k, leg]) => `
+              <div class="p-2.5 rounded-xl bg-stone-900/90 border border-stone-700 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-amber-100">${leg.name} (Lv.${leg.level}/${leg.max})</div>
+                  <div class="text-[11px] text-stone-400">${leg.bonus}</div>
+                </div>
+                <button onclick="unlockLegacy('${k}')" ${leg.level >= leg.max ? 'disabled' : ''} class="ck-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold">
+                  ${leg.level >= leg.max ? 'Max' : '150 Renown'}
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      openModal('Dynasty, Succession & Royal Vault', 'fa-user-crown', html);
+    }
+
+    function educateHeir() {
+      if (state.ruler.gold < 50) { showToast('Requires 50 Gold', 'crimson'); return; }
+      sfx.playCoins();
+      state.ruler.gold -= 50;
+      state.heir.educationLevel += 1;
+      updateHUD();
+      openDynastyModal();
+      showToast(`${state.heir.name} reached Education Lv.${state.heir.educationLevel}!`);
+    }
+
+    function unlockLegacy(key) {
+      if (state.ruler.renown < 150) { showToast('Requires 150 Dynasty Renown', 'crimson'); return; }
+      sfx.playCoins();
+      state.ruler.renown -= 150;
+      state.legacies[key].level += 1;
+      updateHUD();
+      openDynastyModal();
+      showToast(`Unlocked ${state.legacies[key].name} Lv.${state.legacies[key].level}!`);
+    }
+
+    function triggerSuccessionAbdicate() {
+      sfx.playDragonRoar();
+      state.generation += 1;
+      const oldName = state.ruler.name;
+      state.ruler.name = state.heir.name;
+      state.ruler.age = Math.max(18, Math.floor(state.heir.age));
+      state.ruler.stress = 12;
+      state.ruler.stats.intrigue += state.heir.educationLevel;
+      state.ruler.stats.diplomacy += state.heir.educationLevel;
+
+      state.heir = {
+        name: `Prince ${state.ruler.house.split(' ').pop()} III`,
+        age: 4,
+        focus: 'Martial & Dragonlore',
+        educationLevel: 1
+      };
+
+      updateHUD();
+      closeUniversalModal();
+      logChronicle(`LONG LIVE THE SOVEREIGN! ${oldName} passed the crown to ${state.ruler.name} (Generation ${state.generation}).`);
+      showToast(`Succession Complete: ${state.ruler.name} Rules!`);
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. COUNCIL, ACTIVITIES, TRADE/BANK & DRAGONPIT MODALS
+    // -------------------------------------------------------------------------
+    function openCouncilModal() {
+      const html = `
+        <div class="flex items-center justify-between">
+          <p class="text-xs text-stone-300">Keep your Small Council loyal or blackmail them so they do not join Claimant Factions.</p>
+          <button onclick="holdRoyalCourt()" class="ck-btn-gold px-3 py-1.5 rounded-lg text-xs font-bold">
+            <i class="fa-solid fa-gavel mr-1"></i>Hold Royal Court
+          </button>
+        </div>
+        <div class="space-y-2">
+          ${state.council.map((c, idx) => `
+            <div class="p-3 rounded-xl bg-black/45 border border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div class="font-cinzel font-bold text-sm text-amber-100">${c.name} <span class="text-xs text-amber-400">(${c.role} &bull; Skill ${c.skill})</span></div>
+                <div class="text-xs text-stone-400">Agenda: <span class="${c.agenda.includes('Claimant') || c.agenda.includes('Liberty') ? 'text-red-400' : 'text-emerald-400'}">${c.agenda}</span> &bull; Opinion: ${c.opinion}</div>
+              </div>
+              <button onclick="bribeCouncil(${idx})" class="ck-btn px-3 py-1.5 rounded-lg text-xs">Gift Gold (40g &rarr; +25 Opinion)</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      openModal('Small Council & Royal Court', 'fa-scale-balanced', html);
+    }
+
+    function bribeCouncil(idx) {
+      if (state.ruler.gold < 40) { showToast('Requires 40 Gold', 'crimson'); return; }
+      sfx.playCoins();
+      state.ruler.gold -= 40;
+      state.council[idx].opinion = Math.min(100, state.council[idx].opinion + 25);
+      state.council[idx].agenda = 'Loyalist';
+      updateHUD();
+      openCouncilModal();
+      showToast(`${state.council[idx].name} is now a Loyalist!`);
+    }
+
+    function holdRoyalCourt() {
+      sfx.playClick();
+      openModal('Petitioners at the Iron Throne', 'fa-gavel', `
+        <p class="font-crimson text-xl text-stone-200">
+          Two rival border lords kneel before your dais, disputing ownership of a fertile river valley and silver toll bridge.
+        </p>
+        <div class="space-y-2 pt-2">
+          <button onclick="resolveCourtPetition('crown')" class="ck-btn-gold w-full p-3 rounded-xl text-left text-xs font-bold">
+            Seize the Toll Bridge for the Crown (+110 Gold, +15 Dread, +8 Stress)
+          </button>
+          <button onclick="resolveCourtPetition('just')" class="ck-btn w-full p-3 rounded-xl text-left text-xs font-semibold">
+            Rule by Ancient Law (+120 Prestige, +90 Piety, -10 Stress)
+          </button>
+        </div>
+      `);
+    }
+
+    function resolveCourtPetition(choice) {
+      if (choice === 'crown') {
+        sfx.playCoins();
+        state.ruler.gold += 110;
+        state.ruler.dread = Math.min(100, state.ruler.dread + 15);
+        state.ruler.stress += 8;
+        showToast('+110 Gold Seized for the Crown!');
+      } else {
+        sfx.playClick();
+        state.ruler.prestige += 120;
+        state.ruler.piety += 90;
+        state.ruler.stress = Math.max(0, state.ruler.stress - 10);
+        showToast('+120 Prestige & +90 Piety!');
+      }
+      updateHUD();
+      closeUniversalModal();
+    }
+
+    function openActivitiesModal() {
+      const html = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-4 rounded-xl bg-black/50 border border-stone-800 space-y-2">
+            <h4 class="font-cinzel font-bold text-sm text-amber-200"><i class="fa-solid fa-chess-knight text-amber-400 mr-1.5"></i>Grand Royal Tournament (100g)</h4>
+            <p class="text-xs text-stone-400">Compete in the jousting lists for glory, champion renown, and stress relief.</p>
+            <button onclick="doActivity('tourney', 100)" class="ck-btn-gold w-full py-2 rounded-lg text-xs font-bold">Host Tournament</button>
+          </div>
+          <div class="p-4 rounded-xl bg-black/50 border border-stone-800 space-y-2">
+            <h4 class="font-cinzel font-bold text-sm text-rose-200"><i class="fa-solid fa-utensils text-rose-400 mr-1.5"></i>Banquet or Red Wedding Feast (80g)</h4>
+            <p class="text-xs text-stone-400">Either unite the realm in song or bar the hall doors to slaughter scheming rivals.</p>
+            <button onclick="doActivity('feast', 80)" class="ck-btn-crimson w-full py-2 rounded-lg text-xs font-bold">Prepare Great Hall</button>
+          </div>
+          <div class="p-4 rounded-xl bg-black/50 border border-stone-800 space-y-2">
+            <h4 class="font-cinzel font-bold text-sm text-emerald-200"><i class="fa-solid fa-paw text-emerald-400 mr-1.5"></i>White Hart &amp; Direwolf Hunt (60g)</h4>
+            <p class="text-xs text-stone-400">Ride into the deep woods to relieve 30 Stress and claim a legendary trophy.</p>
+            <button onclick="doActivity('hunt', 60)" class="ck-btn w-full py-2 rounded-lg text-xs font-bold">Sound Hunting Horns</button>
+          </div>
+          <div class="p-4 rounded-xl bg-black/50 border border-stone-800 space-y-2">
+            <h4 class="font-cinzel font-bold text-sm text-sky-200"><i class="fa-solid fa-place-of-worship text-sky-400 mr-1.5"></i>Pilgrimage to Ancient Sites (70g)</h4>
+            <p class="text-xs text-stone-400">Gain +140 Piety, +80 Renown, and calm your mind.</p>
+            <button onclick="doActivity('pilgrimage', 70)" class="ck-btn w-full py-2 rounded-lg text-xs font-bold">Embark on Pilgrimage</button>
+          </div>
+        </div>
+      `;
+      openModal('Royal Activities', 'fa-trophy', html);
+    }
+
+    function doActivity(type, cost) {
+      if (state.ruler.gold < cost) { showToast(`Requires ${cost} Gold`, 'crimson'); return; }
+      state.ruler.gold -= cost;
+      if (type === 'tourney') {
+        sfx.playSwordClash();
+        state.ruler.prestige += 150;
+        state.ruler.stress = Math.max(0, state.ruler.stress - 22);
+        showToast('Tournament Champion! +150 Prestige, -22 Stress');
+        closeUniversalModal();
+      } else if (type === 'hunt') {
+        sfx.playClick();
+        state.ruler.prestige += 90;
+        state.ruler.stress = Math.max(0, state.ruler.stress - 30);
+        showToast('White Hart Slain! -30 Stress, +90 Prestige');
+        closeUniversalModal();
+      } else if (type === 'pilgrimage') {
+        sfx.playClick();
+        state.ruler.piety += 140;
+        state.ruler.renown += 80;
+        state.ruler.stress = Math.max(0, state.ruler.stress - 18);
+        showToast('+140 Piety & +80 Renown');
+        closeUniversalModal();
+      } else if (type === 'feast') {
+        openModal('The Great Hall Banquet', 'fa-utensils', `
+          <p class="font-crimson text-xl text-stone-200">The musicians strike up a tune as wine flows. Do you toast to peace—or signal the crossbowmen in the gallery?</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <button onclick="finishFeast('peace')" class="ck-btn p-3 rounded-xl text-xs font-bold">Toast to Peace (+25 Council Opinion, -25 Stress)</button>
+            <button onclick="finishFeast('red')" class="ck-btn-crimson p-3 rounded-xl text-xs font-bold">"Send Our Regards" (+35 Dread, Neutralize Factions)</button>
+          </div>
+        `);
+      }
+      updateHUD();
+    }
+
+    function finishFeast(mode) {
+      if (mode === 'peace') {
+        sfx.playCoins();
+        state.council.forEach(c => c.opinion = Math.min(100, c.opinion + 25));
+        state.ruler.stress = Math.max(0, state.ruler.stress - 25);
+        showToast('Joyous Banquet! -25 Stress');
+      } else {
+        sfx.playSwordClash();
+        state.ruler.dread = Math.min(100, state.ruler.dread + 35);
+        state.council.forEach(c => { c.agenda = 'Terrified Loyalist'; c.opinion = 50; });
+        logChronicle('RED WEDDING! Traitors were cut down in your Great Hall (+35 Dread).');
+        showToast('Red Wedding Executed! +35 Dread', 'crimson');
+      }
+      updateHUD();
+      closeUniversalModal();
+    }
+
+    function openEconomyModal() {
+      const isWes = state.scenarioKey === 'westeros';
+      const html = `
+        <div class="p-4 rounded-xl bg-black/50 border border-stone-800 space-y-2">
+          <div class="font-cinzel font-bold text-sm text-teal-300"><i class="fa-solid fa-ship mr-1.5"></i>Maritime Trade Fleets (${state.ships.length} Active Cogs)</div>
+          <p class="text-xs text-stone-300">Each merchant cog sails visible sea lanes on the map and generates +3 Gold/month.</p>
+          <button onclick="buildMerchantShip()" class="ck-btn px-4 py-2 rounded-lg text-xs font-bold">Launch Merchant Cog (95g)</button>
+        </div>
+        <div class="p-4 rounded-xl bg-gradient-to-br from-amber-950/35 to-black border border-amber-700/50 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-cinzel font-bold text-sm text-amber-200">${isWes ? 'The Iron Bank of Braavos' : 'Continental Banking Houses'}</span>
+            <span class="text-xs text-amber-300">Debt: ${state.ironBankLoan}g</span>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="bankAction(250)" class="ck-btn-gold px-4 py-2 rounded-lg text-xs font-bold">Borrow 250g</button>
+            <button onclick="bankAction(-250)" ${state.ironBankLoan <= 0 ? 'disabled' : ''} class="ck-btn px-4 py-2 rounded-lg text-xs">Repay 250g</button>
+          </div>
+        </div>
+      `;
+      openModal('Maritime Trade & Treasury', 'fa-ship', html);
+    }
+
+    function buildMerchantShip() {
+      if (state.ruler.gold < 95) { showToast('Requires 95 Gold', 'crimson'); return; }
+      sfx.playCoins();
+      state.ruler.gold -= 95;
+      const lane = state.seaLanes[state.ships.length % state.seaLanes.length];
+      state.ships.push({ id: 'ship_' + Date.now(), fromId: lane[0], toId: lane[1], progress: 0.1, dir: 1, speed: 0.055 });
+      updateHUD();
+      openEconomyModal();
+      showToast('Merchant Cog Launched!');
+    }
+
+    function bankAction(delta) {
+      if (delta > 0) {
+        sfx.playCoins();
+        state.ruler.gold += 250;
+        state.ironBankLoan += 250;
+        showToast('Borrowed 250g from the Iron Bank');
+      } else {
+        if (state.ruler.gold < 250) { showToast('Requires 250 Gold', 'crimson'); return; }
+        sfx.playCoins();
+        state.ruler.gold -= 250;
+        state.ironBankLoan = Math.max(0, state.ironBankLoan - 250);
+        showToast('Repaid 250g Debt!');
+      }
+      updateHUD();
+      openEconomyModal();
+    }
+
+    function openDragonModal() {
+      const html = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          ${state.dragons.map((d, idx) => `
+            <div class="p-4 rounded-xl bg-black/55 border ${d.bonded ? 'border-red-500/70' : 'border-stone-800'} flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex justify-between items-center">
+                  <span class="text-[10px] uppercase px-2 py-0.5 rounded bg-red-950 text-red-200">${d.status}</span>
+                  <i class="fa-solid fa-dragon text-lg" style="color:${d.flameColor}"></i>
+                </div>
+                <h4 class="font-cinzel font-bold text-base text-amber-100 mt-2">${d.name}</h4>
+                <div class="text-xs text-amber-400 italic">${d.title}</div>
+                <div class="text-xs text-stone-300 mt-2">Stage: <strong>${d.age}</strong> &bull; Power: <strong class="text-orange-400">${d.power}</strong></div>
+              </div>
+              ${d.status === 'Unhatched'
+                ? `<button onclick="hatchEgg(${idx})" class="ck-btn-crimson w-full py-2 rounded-lg text-xs font-bold">Hatch Egg (130g &amp; 90 Piety)</button>`
+                : `<button onclick="feedDragon(${idx})" class="ck-btn-gold w-full py-2 rounded-lg text-xs font-bold">Feed &amp; Bond (+15 Power, 65g)</button>`
+              }
+            </div>
+          `).join('')}
+        </div>
+      `;
+      openModal('The Dragonpit & Valyrian Wyrms', 'fa-dragon', html);
+    }
+
+    function hatchEgg(idx) {
+      if (state.ruler.gold < 130 || state.ruler.piety < 90) { showToast('Requires 130g & 90 Piety', 'crimson'); return; }
+      sfx.playDragonRoar();
+      state.ruler.gold -= 130;
+      state.ruler.piety -= 90;
+      const d = state.dragons[idx];
+      d.status = 'Bonded';
+      d.age = 'Juvenile Wyrm';
+      d.power = 65;
+      d.bonded = true;
+      updateHUD();
+      openDragonModal();
+      logChronicle(`FIRE & BLOOD! ${d.name} hatched from petrified stone!`);
+      showToast(`${d.name} Hatched!`, 'crimson');
+    }
+
+    function feedDragon(idx) {
+      if (state.ruler.gold < 65) { showToast('Requires 65g', 'crimson'); return; }
+      sfx.playDragonRoar();
+      state.ruler.gold -= 65;
+      state.dragons[idx].power += 15;
+      updateHUD();
+      openDragonModal();
+      showToast(`${state.dragons[idx].name} Power increased!`);
+    }
+
+    // Army Helpers
+    function raiseLevyInProvince(provId) {
+      const prov = state.provinces.find(p => p.id === provId);
+      if (!prov || state.ruler.gold < 60) { showToast('Requires 60 Gold', 'crimson'); return; }
+      sfx.playSwordClash();
+      state.ruler.gold -= 60;
+      const army = {
+        id: 'army_' + Date.now(),
+        name: `${prov.name.split('&')[0].trim()} Levy`,
+        faction: state.playerFaction,
+        provinceId: prov.id,
+        x: prov.x, y: prov.y,
+        targetProvinceId: null,
+        troops: prov.levies, maxTroops: prov.levies,
+        morale: 100, hasDragon: false, inBattle: false
+      };
+      state.armies.push(army);
+      selectArmy(army.id);
+      updateHUD();
+      inspectProvince(provId);
+      showToast(`Raised ${prov.levies.toLocaleString()} Troops!`);
+    }
+
+    function developProvince(provId) {
+      const prov = state.provinces.find(p => p.id === provId);
+      if (!prov || state.ruler.gold < 90) { showToast('Requires 90 Gold', 'crimson'); return; }
+      sfx.playCoins();
+      state.ruler.gold -= 90;
+      prov.goldYield += 4;
+      prov.fort += 1;
+      state.ruler.prestige += 40;
+      updateHUD();
+      inspectProvince(provId);
+      showToast(`${prov.name} Developed (+4g/mo)!`);
+    }
+
+    function toggleNavalBlockade(provId) {
+      if (state.blockadedProvinces.has(provId)) {
+        state.blockadedProvinces.delete(provId);
+        showToast('Blockade Lifted');
+      } else {
+        if (state.ruler.gold < 45) { showToast('Requires 45 Gold', 'crimson'); return; }
+        state.ruler.gold -= 45;
+        state.blockadedProvinces.add(provId);
+        showToast('Naval Blockade Enforced!');
+      }
+      updateHUD();
+      inspectProvince(provId);
+    }
+
+    function selectArmy(id) {
+      const a = state.armies.find(x => x.id === id);
+      if (!a) return;
+      if (a.faction !== state.playerFaction) {
+        showToast(`${a.name}: ${Math.floor(a.troops).toLocaleString()} Enemy Troops`, 'crimson');
+        return;
+      }
+      sfx.playClick();
+      state.selectedArmyId = id;
+      updateHUD();
+    }
+
+    function toggleArmyDragonSupport() {
+      const a = state.armies.find(x => x.id === state.selectedArmyId);
+      if (!a) return;
+      a.hasDragon = !a.hasDragon;
+      if (a.hasDragon) sfx.playDragonRoar();
+      updateHUD();
+    }
+
+    function disbandSelectedArmy() {
+      state.armies = state.armies.filter(a => a.id !== state.selectedArmyId);
+      state.selectedArmyId = null;
+      updateHUD();
+    }
+
+    function marchSelectedArmyTo(provId) {
+      let a = state.armies.find(x => x.id === state.selectedArmyId) || state.armies.find(x => x.faction === state.playerFaction);
+      if (!a) { showToast('Raise an army first!', 'crimson'); return; }
+      state.selectedArmyId = a.id;
+      a.targetProvinceId = provId;
+      sfx.playClick();
+      updateHUD();
+      showToast(`Marching to ${state.provinces.find(p => p.id === provId).name}`);
+    }
+
+    // -------------------------------------------------------------------------
+    // 13. SIMULATION TICK (AGING, SCHEMES, BATTLES & MENTAL BREAKS)
+    // -------------------------------------------------------------------------
+    function advanceDay() {
+      state.day += 1;
+      if (state.day > 30) {
+        state.day = 1;
+        state.month += 1;
+        if (state.month > 12) {
+          state.month = 1;
+          state.year += 1;
+          state.ruler.age += 1;
+          state.heir.age += 1;
+        }
+        // Monthly Gold, Prestige & Scheme Progress
+        state.ruler.gold += calculateMonthlyIncome();
+        state.ruler.prestige += 5 + Math.floor(state.ruler.stats.diplomacy * 0.4);
+        state.ruler.piety += 4;
+        state.ruler.renown += 4;
+
+        state.schemes.forEach(s => {
+          if (s.progress < 100) {
+            const speedBonus = state.ruler.traits.includes('Deceitful') ? 6 : 0;
+            s.progress = Math.min(100, s.progress + 12 + state.ruler.stats.intrigue * 0.8 + speedBonus);
+            if (s.progress >= 100) {
+              document.getElementById('schemeReadyDot').classList.remove('hidden');
+              sfx.playRavenCaw();
+              showToast(`Plot Ready to Execute: ${s.type} (${s.targetName})!`);
+            }
+          }
+        });
+      }
+
+      // Check Stress Mental Break
+      if (state.ruler.stress >= 100) {
+        state.ruler.stress = 55;
+        state.ruler.dread = Math.min(100, state.ruler.dread + 20);
+        document.body.classList.add('shake-screen');
+        setTimeout(() => document.body.classList.remove('shake-screen'), 500);
+        sfx.playSwordClash();
+        logChronicle(`MENTAL BREAK! Overwhelmed by Stress, ${state.ruler.name} lashed out in a wrathful purge (+20 Dread).`);
+        showToast('Mental Break! Stress reset to 55 (+20 Dread)', 'crimson');
+      }
+
+      // Move Map Councilors smoothly
+      state.councilorsOnMap.forEach(c => {
+        c.x += (c.targetX - c.x) * 0.05;
+        c.y += (c.targetY - c.y) * 0.05;
+      });
+
+      // Move Armies & Resolve Clashes
+      const dragon = state.dragons.find(d => d.bonded && d.power > 0);
+      state.armies.forEach(a => {
+        if (a.targetProvinceId) {
+          const tp = state.provinces.find(p => p.id === a.targetProvinceId);
+          if (tp) {
+            const dx = tp.x - a.x;
+            const dy = tp.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 0.012) {
+              a.x = tp.x; a.y = tp.y; a.provinceId = tp.id; a.targetProvinceId = null;
+              if (a.faction === state.playerFaction && tp.owner !== state.playerFaction) {
+                const defenders = state.armies.filter(e => e.provinceId === tp.id && e.faction !== state.playerFaction);
+                if (defenders.length === 0) {
+                  tp.owner = state.playerFaction;
+                  state.ruler.prestige += 125;
+                  if (a.hasDragon) sfx.playDragonRoar();
+                  logChronicle(`VICTORY! ${tp.name} has fallen to ${state.ruler.house}!`);
+                  showToast(`${tp.name} Conquered!`);
+                  if (state.selectedProvinceId === tp.id) inspectProvince(tp.id);
+                }
+              }
+            } else {
+              const spd = a.hasDragon ? 0.014 : 0.009;
+              a.x += (dx / dist) * spd;
+              a.y += (dy / dist) * spd;
+            }
+          }
+        }
+      });
+
+      // Army vs Army Battles
+      for (let i = 0; i < state.armies.length; i++) {
+        for (let j = i + 1; j < state.armies.length; j++) {
+          const a = state.armies[i], b = state.armies[j];
+          if (a.faction !== b.faction && Math.hypot(a.x - b.x, a.y - b.y) < 0.028) {
+            const dMultA = (a.hasDragon && dragon) ? (1 + dragon.power / 45) : 1;
+            const dMultB = (b.hasDragon && dragon) ? (1 + dragon.power / 45) : 1;
+            b.troops -= (50 + Math.random() * 40) * dMultA;
+            a.troops -= (50 + Math.random() * 40) * dMultB;
+            b.morale -= 7 * dMultA;
+            a.morale -= 7 * dMultB;
+
+            for (let k = 0; k < 5; k++) {
+              state.particles.push({
+                x: (a.x + b.x) / 2, y: (a.y + b.y) / 2,
+                vx: (Math.random() - 0.5) * 0.004, vy: (Math.random() - 0.5) * 0.004,
+                life: 1, color: (a.hasDragon || b.hasDragon) ? '#ff4500' : '#facc15'
+              });
+            }
+
+            if (b.troops <= 150 || b.morale <= 0) {
+              state.armies = state.armies.filter(x => x.id !== b.id);
+              if (a.faction === state.playerFaction) {
+                sfx.playSwordClash();
+                state.ruler.prestige += 140;
+                state.ruler.gold += 70;
+                showToast('Battle Won! +140 Prestige & +70g Ransom');
+              }
+            } else if (a.troops <= 150 || a.morale <= 0) {
+              state.armies = state.armies.filter(x => x.id !== a.id);
+              if (b.faction === state.playerFaction) {
+                sfx.playSwordClash();
+                state.ruler.prestige += 140;
+                state.ruler.gold += 70;
+                showToast('Battle Won! +140 Prestige & +70g Ransom');
+              }
+            }
+          }
+        }
+      }
+
+      updateHUD();
+    }
+
+    // -------------------------------------------------------------------------
+    // 14. LAYERED GEOGRAPHIC MAP & ANIMATED CHARACTER FIGURE CANVAS ENGINE
+    // -------------------------------------------------------------------------
+    const canvas = document.getElementById('worldCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function zoomMap(factor) {
+      state.camera.zoom = Math.max(0.75, Math.min(2.1, state.camera.zoom * factor));
+    }
+    function resetCamera() {
+      state.camera.x = 0; state.camera.y = 0; state.camera.zoom = 1;
+    }
+
+    canvas.addEventListener('mousedown', e => {
+      state.camera.dragging = true;
+      state.camera.dragMoved = false;
+      state.camera.lastX = e.clientX;
+      state.camera.lastY = e.clientY;
+    });
+    window.addEventListener('mousemove', e => {
+      if (state.camera.dragging) {
+        const dx = e.clientX - state.camera.lastX;
+        const dy = e.clientY - state.camera.lastY;
+        if (Math.hypot(dx, dy) > 4) state.camera.dragMoved = true;
+        state.camera.x += dx; state.camera.y += dy;
+        state.camera.lastX = e.clientX; state.camera.lastY = e.clientY;
+      }
+      const { x, y } = screenToWorld(e.clientX, e.clientY);
+      state.hoveredProvinceId = null;
+      for (const p of state.provinces) {
+        if (Math.hypot(x - p.x * canvas.width, y - p.y * canvas.height) <= p.r * 1.1) {
+          state.hoveredProvinceId = p.id;
+          break;
+        }
+      }
+    });
+    window.addEventListener('mouseup', e => {
+      if (state.camera.dragging && !state.camera.dragMoved) handleMapClick(e.clientX, e.clientY);
+      state.camera.dragging = false;
+    });
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      zoomMap(e.deltaY < 0 ? 1.1 : 0.9);
+    }, { passive: false });
+
+    window.addEventListener('keydown', e => {
+      state.keysDown[e.code] = true;
+      if (e.code === 'Space' && document.getElementById('customizerModal').classList.contains('hidden')) {
+        e.preventDefault();
+        setGameSpeed(state.speed === 0 ? 1 : 0);
+      }
+    });
+    window.addEventListener('keyup', e => { state.keysDown[e.code] = false; });
+
+    function screenToWorld(sx, sy) {
+      const cx = canvas.width / 2, cy = canvas.height / 2;
+      return {
+        x: (sx - cx - state.camera.x) / state.camera.zoom + cx,
+        y: (sy - cy - state.camera.y) / state.camera.zoom + cy
+      };
+    }
+
+    function handleMapClick(sx, sy) {
+      if (!document.getElementById('customizerModal').classList.contains('hidden')) return;
+      const { x, y } = screenToWorld(sx, sy);
+
+      for (const a of state.armies) {
+        if (Math.hypot(x - a.x * canvas.width, y - (a.y * canvas.height - 16)) <= 24) {
+          selectArmy(a.id);
+          return;
+        }
+      }
+      for (const p of state.provinces) {
+        if (Math.hypot(x - p.x * canvas.width, y - p.y * canvas.height) <= p.r * 1.15) {
+          if (state.selectedArmyId) {
+            const sel = state.armies.find(a => a.id === state.selectedArmyId);
+            if (sel && sel.provinceId !== p.id) marchSelectedArmyTo(p.id);
+          }
+          inspectProvince(p.id);
+          return;
+        }
+      }
+    }
+
+    // Draw Animated Miniature Character Figure on the Map
+    function drawMapCharacterFigure(x, y, primaryCol, secondaryCol, label, isWalking, hasSword, t) {
+      const bob = isWalking ? Math.abs(Math.sin(t * 11)) * 3.5 : Math.sin(t * 2.5) * 1;
+      const legSwing = isWalking ? Math.sin(t * 11) * 4 : 0;
+
+      // Ground Shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 11, 8, 3.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Animated Legs
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(x - 2.5, y + 3 - bob); ctx.lineTo(x - 3 - legSwing, y + 10);
+      ctx.moveTo(x + 2.5, y + 3 - bob); ctx.lineTo(x + 3 + legSwing, y + 10);
+      ctx.stroke();
+
+      // Tunic / Cloak Body
+      ctx.fillStyle = primaryCol;
+      ctx.strokeStyle = secondaryCol;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x - 6, y + 4 - bob);
+      ctx.lineTo(x - 4, y - 6 - bob);
+      ctx.lineTo(x + 4, y - 6 - bob);
+      ctx.lineTo(x + 6, y + 4 - bob);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Head & Crown/Hood
+      ctx.fillStyle = '#f1c7a8';
+      ctx.beginPath();
+      ctx.arc(x, y - 10 - bob, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = secondaryCol;
+      ctx.beginPath();
+      ctx.arc(x, y - 12.5 - bob, 4, Math.PI, 0);
+      ctx.fill();
+
+      // Swinging Sword / Banner Spear
+      if (hasSword) {
+        const swing = isWalking ? Math.sin(t * 11) * 0.35 : 0;
+        ctx.save();
+        ctx.translate(x + 6, y - 2 - bob);
+        ctx.rotate(-0.4 + swing);
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(0, 0); ctx.lineTo(0, -13);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (label) {
+        ctx.font = 'bold 9px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(0,0,0,0.75)';
+        ctx.fillText(label, x + 0.8, y + 20.8);
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillText(label, x, y + 20);
+      }
+    }
+
+    function renderWorld(timestamp) {
+      const t = timestamp * 0.001;
+      const w = canvas.width, h = canvas.height;
+      const scen = WORLD_DATA[state.scenarioKey];
+
+      // WASD / Arrow Keyboard Panning
+      if (state.keysDown['KeyW'] || state.keysDown['ArrowUp']) state.camera.y += 6;
+      if (state.keysDown['KeyS'] || state.keysDown['ArrowDown']) state.camera.y -= 6;
+      if (state.keysDown['KeyA'] || state.keysDown['ArrowLeft']) state.camera.x += 6;
+      if (state.keysDown['KeyD'] || state.keysDown['ArrowRight']) state.camera.x -= 6;
+
+      // 1. Deep Ocean Gradient + Animated Waves
+      const sea = ctx.createRadialGradient(w * 0.5, h * 0.45, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
+      sea.addColorStop(0, '#132c42');
+      sea.addColorStop(1, '#08131f');
+      ctx.fillStyle = sea;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(148, 197, 235, 0.06)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 16; i++) {
+        const wy = (i * 72 + t * 7) % h;
+        ctx.beginPath();
+        for (let wx = 0; wx < w; wx += 45) {
+          const off = Math.sin(wx * 0.015 + t * 1.3 + i) * 3.5;
+          if (wx === 0) ctx.moveTo(wx, wy + off);
+          else ctx.lineTo(wx, wy + off);
+        }
+        ctx.stroke();
+      }
+
+      ctx.save();
+      ctx.translate(w / 2 + state.camera.x, h / 2 + state.camera.y);
+      ctx.scale(state.camera.zoom, state.camera.zoom);
+      ctx.translate(-w / 2, -h / 2);
+
+      // 2. ACTUAL CONTINENT GEOGRAPHIC SILHOUETTES (Coastline Foam + Parchment Landmass)
+      scen.continentPolys.forEach(poly => {
+        // Coastal Surf Glow
+        ctx.save();
+        ctx.beginPath();
+        poly.forEach(([px, py], idx) => {
+          if (idx === 0) ctx.moveTo(px * w, py * h);
+          else ctx.lineTo(px * w, py * h);
+        });
+        ctx.closePath();
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 14 + Math.sin(t * 2) * 2.5;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+        ctx.stroke();
+
+        // Landmass Fill
+        const landGrad = ctx.createLinearGradient(0, 0, 0, h);
+        landGrad.addColorStop(0, '#36332c');
+        landGrad.addColorStop(0.5, '#3b3426');
+        landGrad.addColorStop(1, '#473924');
+        ctx.fillStyle = landGrad;
+        ctx.fill();
+
+        // Coastline Rim
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#8a7348';
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 3. Geographic Rivers & Mountain Ranges
+      scen.rivers.forEach(riv => {
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        riv.forEach(([rx, ry], i) => {
+          if (i === 0) ctx.moveTo(rx * w, ry * h);
+          else ctx.lineTo(rx * w, ry * h);
+        });
+        ctx.stroke();
+      });
+
+      scen.mountains.forEach(m => {
+        const mx = m.x * w, my = m.y * h;
+        ctx.fillStyle = '#57534e';
+        [-14, 0, 14].forEach((ox, idx) => {
+          const peakH = idx === 1 ? 16 : 11;
+          ctx.beginPath();
+          ctx.moveTo(mx + ox, my - peakH);
+          ctx.lineTo(mx + ox - 8, my + 4);
+          ctx.lineTo(mx + ox + 8, my + 4);
+          ctx.closePath();
+          ctx.fill();
+        });
+      });
+
+      // 4. Sea Trade Lanes & Animated Merchant Galleys
+      state.seaLanes.forEach(lane => {
+        const p1 = state.provinces.find(p => p.id === lane[0]);
+        const p2 = state.provinces.find(p => p.id === lane[1]);
+        if (!p1 || !p2) return;
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.lineDashOffset = -t * 14;
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.28)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(p1.x * w, p1.y * h);
+        ctx.lineTo(p2.x * w, p2.y * h);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      state.ships.forEach(ship => {
+        if (state.speed > 0) {
+          ship.progress += ship.speed * 0.004 * state.speed * ship.dir;
+          if (ship.progress >= 1) { ship.progress = 1; ship.dir = -1; }
+          if (ship.progress <= 0) { ship.progress = 0; ship.dir = 1; }
+        }
+        const p1 = state.provinces.find(p => p.id === ship.fromId);
+        const p2 = state.provinces.find(p => p.id === ship.toId);
+        if (p1 && p2) {
+          const sx = (p1.x + (p2.x - p1.x) * ship.progress) * w;
+          const sy = (p1.y + (p2.y - p1.y) * ship.progress) * h + Math.sin(t * 3 + ship.progress * 9) * 2;
+          ctx.fillStyle = '#78350f';
+          ctx.fillRect(sx - 6, sy, 12, 4);
+          ctx.fillStyle = '#fef3c7';
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - 9); ctx.lineTo(sx + 6, sy - 1); ctx.lineTo(sx, sy - 1);
+          ctx.closePath();
+          ctx.fill();
+        }
+      });
+
+      // 5. Sub-Region Territories (Political / Secrets / Wealth Map Modes)
+      const season = getCurrentSeason();
+      state.provinces.forEach(p => {
+        const px = p.x * w, py = p.y * h;
+        const fac = state.factions[p.owner];
+        const isSel = state.selectedProvinceId === p.id;
+        const isHov = state.hoveredProvinceId === p.id;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(px, py, p.r, 0, Math.PI * 2);
+
+        if (state.mapMode === 'intrigue') {
+          ctx.fillStyle = 'rgba(126, 34, 206, 0.35)';
+        } else if (state.mapMode === 'wealth') {
+          const alpha = Math.min(0.65, p.goldYield / 32);
+          ctx.fillStyle = `rgba(234, 179, 8, ${alpha})`;
+        } else {
+          ctx.fillStyle = fac ? fac.color + '66' : '#3f3f4666';
+        }
+        ctx.fill();
+
+        if (season.name === 'Winter' && p.y < 0.42) {
+          ctx.fillStyle = 'rgba(224, 242, 254, 0.18)';
+          ctx.fill();
+        }
+
+        ctx.lineWidth = isSel ? 3 : isHov ? 2.2 : 1.3;
+        ctx.strokeStyle = isSel ? '#facc15' : isHov ? '#fde68a' : 'rgba(212, 175, 55, 0.45)';
+        ctx.stroke();
+        ctx.restore();
+
+        // Castle Keep & Flickering Torch
+        ctx.fillStyle = p.owner === state.playerFaction ? '#fef3c7' : '#d6d3d1';
+        ctx.fillRect(px - 6, py - 7, 12, 9);
+        const flicker = 0.6 + Math.sin(t * 14 + px) * 0.35;
+        ctx.fillStyle = `rgba(251, 146, 60, ${flicker})`;
+        ctx.beginPath();
+        ctx.arc(px, py - 2, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Province Label
+        ctx.font = '600 10.5px Cinzel, serif';
+        ctx.textAlign = 'center';
+        const shortName = p.name.split('&')[0].trim();
+        ctx.fillStyle = 'rgba(0,0,0,0.82)';
+        ctx.fillText(shortName, px + 1, py + p.r * 0.68 + 1);
+        ctx.fillStyle = p.owner === state.playerFaction ? '#fef08a' : '#e7e5e4';
+        ctx.fillText(shortName, px, py + p.r * 0.68);
+      });
+
+      // The Wall Ice Barrier (Westeros)
+      if (state.scenarioKey === 'westeros') {
+        const wall = state.provinces.find(p => p.id === 'the_wall');
+        if (wall) {
+          const wx = wall.x * w, wy = wall.y * h - 16;
+          const ice = ctx.createLinearGradient(wx - 65, wy, wx + 65, wy);
+          ice.addColorStop(0, 'rgba(186,230,253,0)');
+          ice.addColorStop(0.5, 'rgba(186,230,253,0.92)');
+          ice.addColorStop(1, 'rgba(186,230,253,0)');
+          ctx.fillStyle = ice;
+          ctx.fillRect(wx - 65, wy, 130, 5);
+        }
+      }
+
+      // 6. Animated Ruler Figure at Capital & Spymaster on Mission!
+      if (state.ruler) {
+        const cap = state.provinces.find(p => p.id === state.ruler.capitalId);
+        if (cap) {
+          drawMapCharacterFigure(
+            cap.x * w - 16, cap.y * h - 4,
+            state.ruler.primaryColor, state.ruler.secondaryColor,
+            state.ruler.name.split(' ')[0], false, true, t
+          );
+        }
+      }
+
+      state.councilorsOnMap.forEach(c => {
+        drawMapCharacterFigure(c.x * w, c.y * h, '#4c1d95', '#c084fc', 'Spymaster', true, false, t);
+      });
+
+      // 7. Animated Marching Armies (Walking Knight Figure + Banner + Dragon)
+      state.armies.forEach(a => {
+        const ax = a.x * w, ay = a.y * h - 14;
+        const fac = state.factions[a.faction];
+        const isSel = a.id === state.selectedArmyId;
+
+        if (a.targetProvinceId) {
+          const tp = state.provinces.find(p => p.id === a.targetProvinceId);
+          if (tp) {
+            ctx.save();
+            ctx.setLineDash([5, 5]);
+            ctx.lineDashOffset = -t * 22;
+            ctx.strokeStyle = a.faction === state.playerFaction ? '#facc15' : '#f87171';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(ax, ay); ctx.lineTo(tp.x * w, tp.y * h);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        if (isSel) {
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(ax, ay, 20, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Animated Knight Character Figure leading the Host
+        drawMapCharacterFigure(ax - 12, ay + 2, fac ? fac.color : '#991b1b', '#fbbf24', '', Boolean(a.targetProvinceId), true, t);
+
+        // Troop Pill Badge
+        ctx.fillStyle = fac ? fac.color : '#991b1b';
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(ax - 4, ay - 11, 32, 18, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 9.5px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText((a.troops / 1000).toFixed(1) + 'k', ax + 12, ay + 1);
+
+        // Animated Flying Dragon with Flapping Wings & Ground Shadow
+        if (a.hasDragon) {
+          const flap = Math.sin(t * 9) * 9;
+          const dx = ax + Math.cos(t * 2.1) * 22;
+          const dy = ay - 26 + Math.sin(t * 2.1) * 8;
+
+          ctx.fillStyle = 'rgba(0,0,0,0.42)';
+          ctx.beginPath();
+          ctx.ellipse(dx + 8, dy + 30, 15, 5.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#ef4444';
+          ctx.fillStyle = '#18181b';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(dx, dy);
+          ctx.quadraticCurveTo(dx - 14, dy - 10 + flap, dx - 24, dy + flap);
+          ctx.lineTo(dx - 6, dy + 4);
+          ctx.lineTo(dx, dy + 10);
+          ctx.lineTo(dx + 6, dy + 4);
+          ctx.lineTo(dx + 24, dy + flap);
+          ctx.quadraticCurveTo(dx + 14, dy - 10 + flap, dx, dy);
+          ctx.fill();
+          ctx.stroke();
+        }
+      });
+
+      // 8. Battle Sparks & Dragonfire Particles
+      state.particles.forEach(sp => {
+        sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.035;
+        if (sp.life > 0) {
+          ctx.fillStyle = sp.color;
+          ctx.globalAlpha = sp.life;
+          ctx.beginPath();
+          ctx.arc(sp.x * w, sp.y * h, 3.5 * sp.life, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      });
+      state.particles = state.particles.filter(p => p.life > 0);
+
+      // 9. Atmospheric Clouds & Seasonal Weather
+      state.clouds.forEach(c => {
+        c.x += c.speed * 0.05;
+        if (c.x > 1.15) c.x = -0.15;
+        const cg = ctx.createRadialGradient(c.x * w, c.y * h, 4, c.x * w, c.y * h, c.r);
+        cg.addColorStop(0, `rgba(255,255,255,${c.alpha})`);
+        cg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.arc(c.x * w, c.y * h, c.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      if (season.name === 'Winter' || season.name === 'Autumn') {
+        ctx.fillStyle = season.name === 'Winter' ? 'rgba(240, 249, 255, 0.52)' : 'rgba(234, 88, 12, 0.42)';
+        for (let i = 0; i < 42; i++) {
+          const sx = (i * 97 + t * 26) % w;
+          const sy = (i * 53 + t * 40) % h;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    // -------------------------------------------------------------------------
+    // 15. MAIN LOOP & WINDOW ONLOAD
+    // -------------------------------------------------------------------------
+    function mainLoop(timestamp) {
+      if (state.ruler && state.speed > 0) {
+        const intervals = [Infinity, 850, 420, 180];
+        if (timestamp - state.lastTickTime >= intervals[state.speed]) {
+          state.lastTickTime = timestamp;
+          advanceDay();
+        }
+      }
+      renderWorld(timestamp);
+      requestAnimationFrame(mainLoop);
+    }
+
+    window.onload = function () {
+      setCustomizerScenario('westeros');
+      try {
+        if (localStorage.getItem('sovereign_shadow_grand_save')) {
+          document.getElementById('loadSaveBtn').classList.remove('hidden');
+        }
+      } catch (e) {}
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>
